@@ -206,6 +206,29 @@
       border-radius: 4px;
     }
 
+    /* TTS Reading Mode active sentence highlight */
+    .anchor-unit.reading-active,
+    .tts-title-active {
+      background-color: var(--accent-warm-soft);
+      box-shadow: 0 0 0 3px var(--accent-warm-soft);
+      border-radius: 5px;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    body.tts-bar-visible #fabNoteMode {
+      bottom: 5.5rem;
+    }
+
+    body.tts-bar-visible main {
+      padding-bottom: 6.5rem;
+    }
+
+    .tts-preset-btn.active {
+      border-color: var(--accent-warm);
+      background-color: var(--accent-warm-soft);
+      color: var(--accent-warm);
+    }
+
     body.note-mode-active .anchor-unit {
       cursor: pointer;
       border-bottom: 1.5px dashed var(--accent-note);
@@ -444,6 +467,15 @@
           </button>
           <div class="flex items-center gap-1.5">
             <button
+              id="btnReadAloudTop"
+              type="button"
+              class="inline-flex items-center gap-1 rounded-lg border border-hair surface-panel px-2.5 py-1 text-xs font-semibold text-warm hover:opacity-90 transition"
+              title="开启或暂停文章朗读模式"
+            >
+              <span id="btnReadAloudTopIcon">🎧</span>
+              <span id="btnReadAloudTopLabel">朗读</span>
+            </button>
+            <button
               id="btnPrevArticle"
               type="button"
               class="rounded-lg border border-hair surface-panel px-2.5 py-1 text-xs font-medium text-muted hover:text-main disabled:opacity-40"
@@ -547,6 +579,56 @@
     </section>
   </main>
 
+  <!-- Floating TTS Read-Aloud Player Bar (Shown when Reading Mode is active in Article Detail) -->
+  <div
+    id="ttsPlayerBar"
+    class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1.5rem)] max-w-xl rounded-2xl border border-hair surface-card shadow-xl px-3.5 py-2.5 backdrop-blur-md"
+    role="region"
+    aria-label="文章朗读控制器"
+  >
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          id="btnTtsPrev"
+          type="button"
+          class="flex h-8 w-8 items-center justify-center rounded-lg border border-hair surface-panel text-xs text-muted hover:text-main transition"
+          title="上一句"
+        >⏮</button>
+        <button
+          id="btnTtsPlayPause"
+          type="button"
+          class="flex h-9 w-9 items-center justify-center rounded-full btn-primary text-sm font-bold shadow-xs hover:opacity-95 transition"
+          title="播放 / 暂停"
+        >▶</button>
+        <button
+          id="btnTtsNext"
+          type="button"
+          class="flex h-8 w-8 items-center justify-center rounded-lg border border-hair surface-panel text-xs text-muted hover:text-main transition"
+          title="下一句"
+        >⏭</button>
+        <button
+          id="btnTtsStop"
+          type="button"
+          class="flex h-8 w-8 items-center justify-center rounded-lg border border-hair surface-panel text-xs text-muted hover:text-main transition"
+          title="退出朗读"
+        >⏹</button>
+      </div>
+      <div class="min-w-0 flex-1 px-1">
+        <div id="ttsBarVoiceName" class="truncate text-xs font-semibold text-main">准备朗读…</div>
+        <div id="ttsBarProgress" class="truncate text-[11px] text-faint">第 0 / 0 句 · 1.00x</div>
+      </div>
+      <button
+        id="btnOpenTtsModal"
+        type="button"
+        class="shrink-0 inline-flex items-center gap-1 rounded-lg border border-hair surface-panel px-2.5 py-1.5 text-xs font-semibold text-warm hover:opacity-90 transition"
+        title="切换语音包、语速与朗读风格"
+      >
+        <span>🎙</span>
+        <span>语音包</span>
+      </button>
+    </div>
+  </div>
+
   <!-- Floating Note Mode Toggle Button (Shown inside Article Detail View) -->
   <button
     id="fabNoteMode"
@@ -623,6 +705,110 @@
             </button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: TTS Read-Aloud Voice Pack & Settings -->
+  <div id="ttsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4 backdrop-blur-[1px]">
+    <div class="w-full sm:max-w-md max-h-[88vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl surface-card border border-hair shadow-xl p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-main">🎧 朗读模式与语音包</h3>
+          <p class="text-[11px] text-faint mt-0.5">优先推荐云端自然人声，支持逐句高亮跟读</p>
+        </div>
+        <button id="btnCloseTtsModal" type="button" class="rounded-lg p-1.5 text-faint hover:text-main">✕</button>
+      </div>
+
+      <!-- Listening Style Presets -->
+      <div class="space-y-1.5">
+        <label class="block text-xs font-semibold text-muted">朗读风格预设</label>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button type="button" data-tts-preset="morning" class="tts-preset-btn rounded-xl border border-hair surface-panel px-2 py-2 text-center transition">
+            <div class="text-xs font-bold">晨间播报</div>
+            <div class="text-[10px] text-faint mt-0.5">1.00x 标准</div>
+          </button>
+          <button type="button" data-tts-preset="deep" class="tts-preset-btn rounded-xl border border-hair surface-panel px-2 py-2 text-center transition">
+            <div class="text-xs font-bold">深度慢读</div>
+            <div class="text-[10px] text-faint mt-0.5">0.88x 沉稳</div>
+          </button>
+          <button type="button" data-tts-preset="commute" class="tts-preset-btn rounded-xl border border-hair surface-panel px-2 py-2 text-center transition">
+            <div class="text-xs font-bold">通勤倍速</div>
+            <div class="text-[10px] text-faint mt-0.5">1.25x 高效</div>
+          </button>
+          <button type="button" data-tts-preset="gentle" class="tts-preset-btn rounded-xl border border-hair surface-panel px-2 py-2 text-center transition">
+            <div class="text-xs font-bold">舒缓轻读</div>
+            <div class="text-[10px] text-faint mt-0.5">0.95x 柔和</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Voice Pack Selector -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <label for="ttsVoiceSelect" class="text-xs font-semibold text-muted">选择语音包</label>
+          <span id="ttsVoiceCount" class="text-[11px] text-faint">正在加载系统语音…</span>
+        </div>
+        <select
+          id="ttsVoiceSelect"
+          class="w-full rounded-xl border border-hair surface-panel px-3 py-2.5 text-xs text-main focus:outline-none"
+        ></select>
+        <div class="flex items-center gap-2 pt-1">
+          <button
+            id="btnTtsPreview"
+            type="button"
+            class="flex-1 rounded-xl border border-hair surface-panel px-3 py-2 text-xs font-semibold text-main hover:opacity-90 transition"
+          >🔊 试听当前音色</button>
+          <button
+            id="btnTtsRefreshVoices"
+            type="button"
+            class="rounded-xl border border-hair surface-panel px-3 py-2 text-xs text-muted hover:text-main transition"
+            title="重新扫描浏览器语音包"
+          >↻ 刷新列表</button>
+        </div>
+      </div>
+
+      <!-- Rate & Pitch Sliders -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-muted">语速</span>
+            <span id="ttsRateVal" class="font-mono text-warm font-semibold">1.00x</span>
+          </div>
+          <input id="ttsRateRange" type="range" min="0.7" max="1.8" step="0.05" value="1.0" class="w-full accent-amber-600" />
+        </div>
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-muted">音调</span>
+            <span id="ttsPitchVal" class="font-mono text-warm font-semibold">1.00</span>
+          </div>
+          <input id="ttsPitchRange" type="range" min="0.8" max="1.2" step="0.02" value="1.0" class="w-full accent-amber-600" />
+        </div>
+      </div>
+
+      <!-- Reading Scope -->
+      <div class="space-y-1.5">
+        <label class="block text-xs font-semibold text-muted">朗读范围</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-tts-scope="full" class="tts-scope-btn rounded-xl border border-hair surface-panel px-3 py-2 text-xs font-semibold transition">
+            全文 + 影响与思考
+          </button>
+          <button type="button" data-tts-scope="body" class="tts-scope-btn rounded-xl border border-hair surface-panel px-3 py-2 text-xs font-semibold transition">
+            仅朗读新闻正文
+          </button>
+        </div>
+      </div>
+
+      <!-- Natural Voices Tip -->
+      <div class="rounded-xl border border-hair surface-subtle p-3 text-[11px] leading-relaxed text-muted space-y-1">
+        <div class="font-semibold text-main">💡 获取最贴近真人的神经网络语音包</div>
+        <p>使用 <strong>Microsoft Edge</strong>（电脑或手机版）打开本页，可直接解锁 20+ 款微软 <strong>晓晓 / 云希 / 云扬 / 晓伊</strong> 等云端自然人声；iOS/macOS 可在「系统设置 → 辅助功能 → 朗读内容 → 声音」下载增强版中文语音。</p>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="btnTtsStartFromModal" type="button" class="rounded-xl btn-primary px-4 py-2 text-xs font-semibold shadow-xs hover:opacity-95 transition">
+          ▶ 开始朗读当前文章
+        </button>
       </div>
     </div>
   </div>
@@ -971,7 +1157,12 @@ function doGet() {
       fontSize: 16,         // 14 | 16 | 18 | 20
       lineHeight: 1.85,     // 1.6 | 1.85 | 2.1
       fontFamily: "sans",   // sans | serif
-      maxWidth: 760         // 640 | 760 | 900
+      maxWidth: 760,        // 640 | 760 | 900
+      ttsVoiceURI: "",      // auto-select best neural Chinese voice if empty
+      ttsRate: 1.0,
+      ttsPitch: 1.0,
+      ttsPreset: "morning", // morning | deep | commute | gentle | custom
+      ttsScope: "full"      // full | body
     };
 
     // =========================================================================
@@ -1259,6 +1450,13 @@ function doGet() {
       document.body.classList.toggle("note-mode-active", state.isNoteMode && inDetailReader);
       document.getElementById("noteModeBanner").classList.toggle("hidden", !(state.isNoteMode && inDetailReader));
 
+      if (!inDetailReader || (ttsState.articleId && ttsState.articleId !== state.selectedArticleId)) {
+        if (ttsState.barVisible || ttsState.isPlaying || ttsState.isPaused) {
+          stopTts(true);
+        }
+      }
+      updateTtsTopButton();
+
       const fab = document.getElementById("fabNoteMode");
       const fabIcon = document.getElementById("fabNoteIcon");
       const fabLabel = document.getElementById("fabNoteLabel");
@@ -1415,7 +1613,7 @@ function doGet() {
           </div>
 
           <!-- Title -->
-          <h2 class="serif-title text-xl sm:text-2xl font-bold leading-snug text-main">
+          <h2 id="articleDetailTitle" class="serif-title text-xl sm:text-2xl font-bold leading-snug text-main">
             ${escapeHtml(art.title)}
           </h2>
 
@@ -1482,6 +1680,13 @@ function doGet() {
                 class="rounded-lg border border-hair bg-note-soft px-2.5 py-1.5 text-xs font-semibold text-note hover:opacity-90 transition"
               >
                 ✎ ${state.isNoteMode ? "点击上方句子打角标" : "记笔记"}
+              </button>
+              <button
+                type="button"
+                data-action="toggle-tts"
+                class="rounded-lg border border-hair surface-panel px-2.5 py-1.5 text-xs font-semibold text-warm hover:opacity-90 transition"
+              >
+                🎧 ${ttsState.isPlaying && ttsState.articleId === art.id ? "暂停朗读" : "朗读本篇"}
               </button>
               <button
                 type="button"
@@ -2129,6 +2334,8 @@ function doGet() {
             state.isNoteMode = !state.isNoteMode;
             renderAll();
             if (state.isNoteMode) showToast("已开启记笔记：点击任意句子打下角标");
+          } else if (action === "toggle-tts") {
+            toggleArticleReadAloud();
           } else if (action === "toggle-read") {
             const found = findArticleById(articleId);
             if (!found) return;
@@ -2441,7 +2648,7 @@ function doGet() {
       });
 
       // Backdrop close for all modals
-      [document.getElementById("noteModal"), appearanceModal, exportModal, settingsModal].forEach(modal => {
+      [document.getElementById("noteModal"), appearanceModal, exportModal, settingsModal, document.getElementById("ttsModal")].forEach(modal => {
         modal.addEventListener("click", (e) => {
           if (e.target === modal) {
             modal.classList.add("hidden");
@@ -2453,10 +2660,541 @@ function doGet() {
     }
 
     // =========================================================================
+    // 12B. TTS READ-ALOUD ENGINE (WEB SPEECH API + NEURAL VOICE RANKING)
+    // =========================================================================
+    const TTS_PRESETS = {
+      morning: { label: "晨间播报", rate: 1.0,  pitch: 1.0  },
+      deep:    { label: "深度慢读", rate: 0.88, pitch: 0.94 },
+      commute: { label: "通勤倍速", rate: 1.25, pitch: 1.02 },
+      gentle:  { label: "舒缓轻读", rate: 0.95, pitch: 1.06 }
+    };
+
+    const ttsState = {
+      supported: typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined",
+      voices: [],
+      isPlaying: false,
+      isPaused: false,
+      barVisible: false,
+      articleId: null,
+      segments: [],   // [{ text, el }]
+      currentIndex: 0,
+      sessionId: 0
+    };
+
+    const NEURAL_KEYWORDS = [
+      "natural", "neural", "online", "xiaoxiao", "yunxi", "yunyang", "xiaoyi",
+      "yunjian", "xiaochen", "xiaohan", "xiaomeng", "xiaomo", "xiaoxuan",
+      "xiaoyan", "xiaoyou", "yunfeng", "yunhao", "yunxia", "yunze",
+      "hiugaai", "hiumaan", "wanlung", "hsiaochen", "hsiaoyu", "yunjhe",
+      "google", "enhanced", "premium", "siri", "tingting", "meijia", "sinji"
+    ];
+
+    function isChineseVoice(v) {
+      const lang = (v.lang || "").toLowerCase();
+      return lang.startsWith("zh") || lang.startsWith("cmn") || lang.startsWith("yue") || lang.startsWith("wuu");
+    }
+
+    function scoreVoice(v) {
+      const name = (v.name || "").toLowerCase();
+      const lang = (v.lang || "").toLowerCase();
+      let score = 0;
+      if (isChineseVoice(v)) score += 100;
+      if (lang.includes("zh-cn") || lang.includes("zh_cn") || lang.includes("cmn-hans")) score += 30;
+      else if (lang.includes("zh-tw") || lang.includes("zh-hk")) score += 15;
+      if (name.includes("natural") || name.includes("neural")) score += 80;
+      if (name.includes("online")) score += 50;
+      if (name.includes("xiaoxiao") || name.includes("yunxi") || name.includes("yunyang")) score += 45;
+      if (name.includes("google") || name.includes("enhanced") || name.includes("premium") || name.includes("siri")) score += 35;
+      if (NEURAL_KEYWORDS.some(k => name.includes(k))) score += 20;
+      if (!v.localService) score += 15;
+      return score;
+    }
+
+    function formatVoiceLabel(v) {
+      const name = (v.name || "未知语音")
+        .replace(/^Microsoft\s+/i, "微软 ")
+        .replace(/\s+Online\s*\(Natural\)/i, " · 自然人声")
+        .replace(/\s*\(Natural\)/i, " · 自然人声");
+      const langTag = v.lang ? ` [${v.lang}]` : "";
+      return `${name}${langTag}`;
+    }
+
+    function loadTtsVoices() {
+      if (!ttsState.supported) return [];
+      const raw = window.speechSynthesis.getVoices() || [];
+      if (raw.length > 0) {
+        ttsState.voices = raw.slice().sort((a, b) => scoreVoice(b) - scoreVoice(a));
+        populateTtsVoiceSelect();
+      }
+      return ttsState.voices;
+    }
+
+    function getSelectedVoice() {
+      if (!ttsState.voices.length) loadTtsVoices();
+      if (!ttsState.voices.length) return null;
+      if (state.prefs.ttsVoiceURI) {
+        const found = ttsState.voices.find(v => v.voiceURI === state.prefs.ttsVoiceURI || v.name === state.prefs.ttsVoiceURI);
+        if (found) return found;
+      }
+      return ttsState.voices[0];
+    }
+
+    function populateTtsVoiceSelect() {
+      const select = document.getElementById("ttsVoiceSelect");
+      const countEl = document.getElementById("ttsVoiceCount");
+      if (!select) return;
+
+      const voices = ttsState.voices;
+      if (!voices.length) {
+        select.innerHTML = `<option value="">未检测到可用语音包（请点击刷新或使用 Edge/Chrome）</option>`;
+        if (countEl) countEl.textContent = "0 个语音包";
+        return;
+      }
+
+      const naturalZh = [];
+      const otherZh = [];
+      const otherLang = [];
+
+      voices.forEach(v => {
+        if (isChineseVoice(v)) {
+          const n = (v.name || "").toLowerCase();
+          if (NEURAL_KEYWORDS.some(k => n.includes(k)) || !v.localService) {
+            naturalZh.push(v);
+          } else {
+            otherZh.push(v);
+          }
+        } else {
+          otherLang.push(v);
+        }
+      });
+
+      const buildGroup = (label, list) => {
+        if (!list.length) return "";
+        const opts = list.map(v => `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(formatVoiceLabel(v))}</option>`).join("");
+        return `<optgroup label="${escapeHtml(label)} (${list.length})">${opts}</optgroup>`;
+      };
+
+      select.innerHTML =
+        buildGroup("🌟 推荐自然人声（贴近真人）", naturalZh) +
+        buildGroup("🇨🇳 其他中文语音", otherZh) +
+        buildGroup("🌐 英文及其他语言语音", otherLang);
+
+      const chosen = getSelectedVoice();
+      if (chosen) {
+        select.value = chosen.voiceURI;
+        if (!state.prefs.ttsVoiceURI) {
+          state.prefs.ttsVoiceURI = chosen.voiceURI;
+        }
+      }
+
+      if (countEl) {
+        const zhCount = naturalZh.length + otherZh.length;
+        countEl.textContent = `共 ${voices.length} 款（中文 ${zhCount} 款）`;
+      }
+      updateTtsPlayerBarUI();
+    }
+
+    function collectArticleSegments() {
+      const container = document.getElementById("articleDetailContainer");
+      if (!container) return [];
+      const segs = [];
+
+      const titleEl = document.getElementById("articleDetailTitle");
+      if (titleEl && titleEl.textContent.trim()) {
+        segs.push({ text: titleEl.textContent.trim(), el: titleEl });
+      }
+
+      const scope = state.prefs.ttsScope || "full";
+      const units = Array.from(container.querySelectorAll(".anchor-unit"));
+      units.forEach(el => {
+        const key = el.dataset.anchorKey || "";
+        if (scope === "body" && !key.startsWith("p")) return;
+        const txt = (el.dataset.quote || el.textContent || "").trim();
+        if (txt) segs.push({ text: txt, el });
+      });
+      return segs;
+    }
+
+    function clearTtsHighlight() {
+      document.querySelectorAll(".reading-active").forEach(el => el.classList.remove("reading-active"));
+      document.querySelectorAll(".tts-title-active").forEach(el => el.classList.remove("tts-title-active"));
+    }
+
+    function highlightTtsSegment(seg) {
+      clearTtsHighlight();
+      if (!seg || !seg.el) return;
+      if (seg.el.id === "articleDetailTitle") {
+        seg.el.classList.add("tts-title-active");
+      } else {
+        seg.el.classList.add("reading-active");
+      }
+      try {
+        seg.el.scrollIntoView({ behavior: "smooth", block: "center" });
+      } catch (e) {}
+    }
+
+    function setTtsBarVisible(visible) {
+      ttsState.barVisible = visible;
+      const bar = document.getElementById("ttsPlayerBar");
+      if (bar) bar.classList.toggle("hidden", !visible);
+      document.body.classList.toggle("tts-bar-visible", visible);
+    }
+
+    function updateTtsTopButton() {
+      const iconEl = document.getElementById("btnReadAloudTopIcon");
+      const labelEl = document.getElementById("btnReadAloudTopLabel");
+      if (!iconEl || !labelEl) return;
+      if (ttsState.isPlaying && ttsState.articleId === state.selectedArticleId) {
+        iconEl.textContent = "⏸";
+        labelEl.textContent = "暂停";
+      } else if (ttsState.isPaused && ttsState.articleId === state.selectedArticleId) {
+        iconEl.textContent = "▶";
+        labelEl.textContent = "继续";
+      } else {
+        iconEl.textContent = "🎧";
+        labelEl.textContent = "朗读";
+      }
+    }
+
+    function updateTtsPlayerBarUI() {
+      const playBtn = document.getElementById("btnTtsPlayPause");
+      const voiceEl = document.getElementById("ttsBarVoiceName");
+      const progEl = document.getElementById("ttsBarProgress");
+      if (!playBtn || !voiceEl || !progEl) return;
+
+      playBtn.textContent = ttsState.isPlaying ? "⏸" : "▶";
+      const v = getSelectedVoice();
+      const vLabel = v ? formatVoiceLabel(v).replace(/\s*\[[^\]]+\]$/, "") : "系统默认语音";
+      voiceEl.textContent = vLabel;
+
+      const total = ttsState.segments.length;
+      const idxDisplay = total > 0 ? Math.min(ttsState.currentIndex + 1, total) : 0;
+      const rate = Number(state.prefs.ttsRate || 1.0).toFixed(2);
+      const statusText = ttsState.isPlaying ? "朗读中" : (ttsState.isPaused ? "已暂停" : "就绪");
+      progEl.textContent = `${statusText} · 第 ${idxDisplay} / ${total} 句 · ${rate}x`;
+      updateTtsTopButton();
+    }
+
+    function speakSegmentAt(index) {
+      if (!ttsState.supported) {
+        showToast("当前浏览器不支持语音朗读，请改用 Edge / Chrome / Safari");
+        return;
+      }
+      if (index < 0) index = 0;
+      if (index >= ttsState.segments.length) {
+        stopTts(false);
+        showToast("本篇文章朗读完毕");
+        return;
+      }
+
+      ttsState.sessionId += 1;
+      const sid = ttsState.sessionId;
+      ttsState.currentIndex = index;
+      ttsState.isPlaying = true;
+      ttsState.isPaused = false;
+      setTtsBarVisible(true);
+
+      const seg = ttsState.segments[index];
+      highlightTtsSegment(seg);
+      updateTtsPlayerBarUI();
+
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+
+      const utter = new SpeechSynthesisUtterance(seg.text);
+      const v = getSelectedVoice();
+      if (v) {
+        utter.voice = v;
+        utter.lang = v.lang || "zh-CN";
+      } else {
+        utter.lang = "zh-CN";
+      }
+      utter.rate = Math.min(2.0, Math.max(0.5, Number(state.prefs.ttsRate || 1.0)));
+      utter.pitch = Math.min(1.5, Math.max(0.5, Number(state.prefs.ttsPitch || 1.0)));
+
+      utter.onend = () => {
+        if (sid !== ttsState.sessionId) return;
+        if (!ttsState.isPlaying) return;
+        speakSegmentAt(index + 1);
+      };
+
+      utter.onerror = (ev) => {
+        if (sid !== ttsState.sessionId) return;
+        if (ev && (ev.error === "canceled" || ev.error === "interrupted")) return;
+        ttsState.isPlaying = false;
+        ttsState.isPaused = true;
+        updateTtsPlayerBarUI();
+        showToast("朗读中断，可点击继续或更换其他语音包");
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function startArticleReadAloud(startIndex) {
+      if (!ttsState.supported) {
+        showToast("当前浏览器暂不支持语音朗读，建议使用 Edge 或 Chrome");
+        return;
+      }
+      if (!state.selectedArticleId) {
+        showToast("请先点开一篇文章再开启朗读");
+        return;
+      }
+      const segs = collectArticleSegments();
+      if (!segs.length) {
+        showToast("未找到可朗读的正文内容");
+        return;
+      }
+      ttsState.articleId = state.selectedArticleId;
+      ttsState.segments = segs;
+      speakSegmentAt(typeof startIndex === "number" ? startIndex : 0);
+    }
+
+    function toggleArticleReadAloud() {
+      if (!ttsState.supported) {
+        showToast("当前浏览器暂不支持语音朗读，建议使用 Edge 或 Chrome");
+        return;
+      }
+      if (ttsState.articleId !== state.selectedArticleId || !ttsState.segments.length) {
+        startArticleReadAloud(0);
+        return;
+      }
+      if (ttsState.isPlaying) {
+        ttsState.sessionId += 1;
+        ttsState.isPlaying = false;
+        ttsState.isPaused = true;
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        updateTtsPlayerBarUI();
+      } else {
+        const freshSegs = collectArticleSegments();
+        if (freshSegs.length) ttsState.segments = freshSegs;
+        speakSegmentAt(Math.min(ttsState.currentIndex, Math.max(0, ttsState.segments.length - 1)));
+      }
+    }
+
+    function stopTts(hideBar) {
+      ttsState.sessionId += 1;
+      ttsState.isPlaying = false;
+      ttsState.isPaused = false;
+      try { if (ttsState.supported) window.speechSynthesis.cancel(); } catch (e) {}
+      clearTtsHighlight();
+      if (hideBar !== false) {
+        ttsState.articleId = null;
+        ttsState.segments = [];
+        ttsState.currentIndex = 0;
+        setTtsBarVisible(false);
+      }
+      updateTtsPlayerBarUI();
+    }
+
+    function syncTtsModalUI() {
+      const rate = Number(state.prefs.ttsRate || 1.0);
+      const pitch = Number(state.prefs.ttsPitch || 1.0);
+      const rateRange = document.getElementById("ttsRateRange");
+      const pitchRange = document.getElementById("ttsPitchRange");
+      const rateVal = document.getElementById("ttsRateVal");
+      const pitchVal = document.getElementById("ttsPitchVal");
+      if (rateRange) rateRange.value = String(rate);
+      if (pitchRange) pitchRange.value = String(pitch);
+      if (rateVal) rateVal.textContent = rate.toFixed(2) + "x";
+      if (pitchVal) pitchVal.textContent = pitch.toFixed(2);
+
+      document.querySelectorAll(".tts-preset-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.ttsPreset === state.prefs.ttsPreset);
+      });
+      document.querySelectorAll(".tts-scope-btn").forEach(btn => {
+        const active = btn.dataset.ttsScope === (state.prefs.ttsScope || "full");
+        btn.classList.toggle("border-amber-500", active);
+        btn.classList.toggle("text-warm", active);
+        btn.classList.toggle("font-bold", active);
+      });
+      populateTtsVoiceSelect();
+    }
+
+    function openTtsModal() {
+      loadTtsVoices();
+      syncTtsModalUI();
+      const modal = document.getElementById("ttsModal");
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+    }
+
+    function closeTtsModal() {
+      const modal = document.getElementById("ttsModal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function previewCurrentVoice() {
+      if (!ttsState.supported) {
+        showToast("当前浏览器不支持语音朗读");
+        return;
+      }
+      if (ttsState.isPlaying) {
+        ttsState.sessionId += 1;
+        ttsState.isPlaying = false;
+        ttsState.isPaused = true;
+        updateTtsPlayerBarUI();
+      }
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      const v = getSelectedVoice();
+      const sample = v && !isChineseVoice(v)
+        ? "Good morning! This is a preview of your Daily Interest Briefing voice."
+        : "早上好，欢迎收听今天的每日兴趣简报。当前语音包已就绪，祝你阅读愉快。";
+      const utter = new SpeechSynthesisUtterance(sample);
+      if (v) {
+        utter.voice = v;
+        utter.lang = v.lang || "zh-CN";
+      } else {
+        utter.lang = "zh-CN";
+      }
+      utter.rate = Number(state.prefs.ttsRate || 1.0);
+      utter.pitch = Number(state.prefs.ttsPitch || 1.0);
+      window.speechSynthesis.speak(utter);
+    }
+
+    function bindTtsEvents() {
+      if (ttsState.supported) {
+        loadTtsVoices();
+        if (typeof window.speechSynthesis.addEventListener === "function") {
+          window.speechSynthesis.addEventListener("voiceschanged", loadTtsVoices);
+        } else {
+          window.speechSynthesis.onvoiceschanged = loadTtsVoices;
+        }
+        setTimeout(loadTtsVoices, 400);
+        setTimeout(loadTtsVoices, 1500);
+      }
+
+      const btnTop = document.getElementById("btnReadAloudTop");
+      if (btnTop) btnTop.addEventListener("click", toggleArticleReadAloud);
+
+      const btnPlayPause = document.getElementById("btnTtsPlayPause");
+      if (btnPlayPause) btnPlayPause.addEventListener("click", toggleArticleReadAloud);
+
+      const btnPrev = document.getElementById("btnTtsPrev");
+      if (btnPrev) {
+        btnPrev.addEventListener("click", () => {
+          if (!ttsState.segments.length) return;
+          speakSegmentAt(Math.max(0, ttsState.currentIndex - 1));
+        });
+      }
+
+      const btnNext = document.getElementById("btnTtsNext");
+      if (btnNext) {
+        btnNext.addEventListener("click", () => {
+          if (!ttsState.segments.length) return;
+          speakSegmentAt(Math.min(ttsState.segments.length - 1, ttsState.currentIndex + 1));
+        });
+      }
+
+      const btnStop = document.getElementById("btnTtsStop");
+      if (btnStop) btnStop.addEventListener("click", () => stopTts(true));
+
+      const btnOpenModal = document.getElementById("btnOpenTtsModal");
+      if (btnOpenModal) btnOpenModal.addEventListener("click", openTtsModal);
+
+      const btnCloseModal = document.getElementById("btnCloseTtsModal");
+      if (btnCloseModal) btnCloseModal.addEventListener("click", closeTtsModal);
+
+      const voiceSelect = document.getElementById("ttsVoiceSelect");
+      if (voiceSelect) {
+        voiceSelect.addEventListener("change", () => {
+          state.prefs.ttsVoiceURI = voiceSelect.value;
+          safeSetStorage(STORAGE_KEYS.PREFS, state.prefs);
+          updateTtsPlayerBarUI();
+          if (ttsState.isPlaying) {
+            speakSegmentAt(ttsState.currentIndex);
+          }
+        });
+      }
+
+      const btnPreview = document.getElementById("btnTtsPreview");
+      if (btnPreview) btnPreview.addEventListener("click", previewCurrentVoice);
+
+      const btnRefresh = document.getElementById("btnTtsRefreshVoices");
+      if (btnRefresh) {
+        btnRefresh.addEventListener("click", () => {
+          loadTtsVoices();
+          showToast(`已刷新语音列表（当前 ${ttsState.voices.length} 款）`);
+        });
+      }
+
+      document.querySelectorAll(".tts-preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.ttsPreset;
+          const preset = TTS_PRESETS[key];
+          if (!preset) return;
+          state.prefs.ttsPreset = key;
+          state.prefs.ttsRate = preset.rate;
+          state.prefs.ttsPitch = preset.pitch;
+          safeSetStorage(STORAGE_KEYS.PREFS, state.prefs);
+          syncTtsModalUI();
+          if (ttsState.isPlaying) speakSegmentAt(ttsState.currentIndex);
+        });
+      });
+
+      const rateRange = document.getElementById("ttsRateRange");
+      if (rateRange) {
+        rateRange.addEventListener("input", () => {
+          state.prefs.ttsRate = parseFloat(rateRange.value) || 1.0;
+          state.prefs.ttsPreset = "custom";
+          safeSetStorage(STORAGE_KEYS.PREFS, state.prefs);
+          syncTtsModalUI();
+        });
+        rateRange.addEventListener("change", () => {
+          if (ttsState.isPlaying) speakSegmentAt(ttsState.currentIndex);
+        });
+      }
+
+      const pitchRange = document.getElementById("ttsPitchRange");
+      if (pitchRange) {
+        pitchRange.addEventListener("input", () => {
+          state.prefs.ttsPitch = parseFloat(pitchRange.value) || 1.0;
+          state.prefs.ttsPreset = "custom";
+          safeSetStorage(STORAGE_KEYS.PREFS, state.prefs);
+          syncTtsModalUI();
+        });
+        pitchRange.addEventListener("change", () => {
+          if (ttsState.isPlaying) speakSegmentAt(ttsState.currentIndex);
+        });
+      }
+
+      document.querySelectorAll(".tts-scope-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.prefs.ttsScope = btn.dataset.ttsScope || "full";
+          safeSetStorage(STORAGE_KEYS.PREFS, state.prefs);
+          syncTtsModalUI();
+          if (ttsState.isPlaying || ttsState.isPaused) {
+            startArticleReadAloud(0);
+          }
+        });
+      });
+
+      const btnStartFromModal = document.getElementById("btnTtsStartFromModal");
+      if (btnStartFromModal) {
+        btnStartFromModal.addEventListener("click", () => {
+          closeTtsModal();
+          if (ttsState.isPaused && ttsState.articleId === state.selectedArticleId && ttsState.segments.length) {
+            toggleArticleReadAloud();
+          } else {
+            startArticleReadAloud(0);
+          }
+        });
+      }
+
+      window.addEventListener("beforeunload", () => {
+        try { if (ttsState.supported) window.speechSynthesis.cancel(); } catch (e) {}
+      });
+    }
+
+    // =========================================================================
     // 13. INIT
     // =========================================================================
     applyPreferences();
     bindEvents();
+    bindTtsEvents();
     renderAll();
     if (state.endpointUrl) {
       syncFromRemoteEndpoint(state.endpointUrl);
