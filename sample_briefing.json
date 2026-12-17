@@ -1,0 +1,40 @@
+{
+  "note": "方案 A 追加式数据源模板：导入后自动与本地历史期数合并，不会清除往期、笔记或已读归档。",
+  "issues": [
+    {
+      "id": "issue-2026-12-17",
+      "date": "2026-12-17",
+      "displayDate": "12 月 17 日 星期四",
+      "highlights": "G20 迈阿密峰会通过《多拉尔宣言》但巴西拒签；台积电敲定 226 亿美元得州芯片园区；Anthropic 经济指数改为月更；Slip Robotics 获 6,000 万美元融资拓展重载货台机器人；JQI 芯片实现单色激光免调谐三色转换。",
+      "articles": [
+        {
+          "id": "20261217-01",
+          "index": "01",
+          "category": "国际与政策",
+          "eventDate": "2026-12-15",
+          "title": "G20 迈阿密峰会通过《多拉尔宣言》，巴西拒绝签署且气候与冲突议题缺席",
+          "excerpt": "宣言聚焦经济增长、能源安全与私营主导创新，未提及气候变化、乌克兰战争与关税；巴西拒签、南非未获邀请。",
+          "image": {
+            "url": "https://www.aljazeera.com/wp-content/uploads/2026/12/reuters_6b21a570-1797367152.jpg?resize=770%2C513&quality=80",
+            "caption": "2026 年 G20 迈阿密多拉尔峰会讨论现场，议题高度向能源安全与 AI 监管收敛。",
+            "source": "Al Jazeera / Reuters"
+          },
+          "paragraphs": [
+            "2026 年 12 月 15 日，二十国集团（G20）迈阿密峰会在美国佛罗里达州多拉尔闭幕并发布《多拉尔宣言》（Doral Declaration）。"
+          ],
+          "impact": {
+            "projectTag": "政策与日常判断",
+            "analysis": "宣言把“国际标准组织支持私营主导创新”写进高层共识，直接关系到未来半导体、AI 工具和跨境开源生态的标准走向。",
+            "question": "当 G20 不再把气候与关税写进共同宣言，各国在 AI 监管与技术标准上的分歧会如何传导到开源工具和芯片供应链？",
+            "verification": "初步判断短期内美欧与新兴市场的技术合规门槛会继续分化。"
+          },
+          "source": {
+            "org": "The White House / Al Jazeera",
+            "title": "Doral Declaration & G20 Final Day Coverage",
+            "url": "https://www.whitehouse.gov/presidential-actions/2026/12/doral-declaration/"
+          }
+        }
+      ]
+    }
+  ]
+}

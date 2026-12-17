@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>每日兴趣简报 · 晨读与笔记工作台</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    /* =====================================================================
+       THEME VARIABLES (晨纸 / 纯白 / 护眼绿 / 夜间模式)
+    ===================================================================== */
+    :root,
+    [data-theme="paper"] {
+      --bg-page: #FAF8F5;
+      --bg-header: rgba(250, 248, 245, 0.94);
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F3EFE8;
+      --bg-panel: #FAF8F5;
+      --ink-main: #1C1917;
+      --ink-muted: #57534E;
+      --ink-faint: #78716C;
+      --accent-warm: #C25E28;
+      --accent-warm-hover: #A64D1E;
+      --accent-warm-soft: #FDF2EC;
+      --accent-note: #2B4C7E;
+      --accent-note-hover: #1E3A63;
+      --accent-note-soft: #EBF1F9;
+      --accent-read: #2D6A4F;
+      --accent-read-soft: #ECF6F1;
+      --border-hair: #E7E2D9;
+      --btn-primary-bg: #1C1917;
+      --btn-primary-text: #FFFFFF;
+      --btn-primary-hover: #3A3532;
+      --flash-bg: #FDE68A;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --danger-text: #991B1B;
+    }
+
+    [data-theme="light"] {
+      --bg-page: #F6F7F9;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EEF0F4;
+      --bg-panel: #F8FAFC;
+      --ink-main: #111827;
+      --ink-muted: #4B5563;
+      --ink-faint: #6B7280;
+      --accent-warm: #C25E28;
+      --accent-warm-hover: #A64D1E;
+      --accent-warm-soft: #FFF3ED;
+      --accent-note: #2563EB;
+      --accent-note-hover: #1D4ED8;
+      --accent-note-soft: #EFF6FF;
+      --accent-read: #15803D;
+      --accent-read-soft: #F0FDF4;
+      --border-hair: #E5E7EB;
+      --btn-primary-bg: #111827;
+      --btn-primary-text: #FFFFFF;
+      --btn-primary-hover: #374151;
+      --flash-bg: #FEF08A;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --danger-text: #991B1B;
+    }
+
+    [data-theme="green"] {
+      --bg-page: #EDF3EC;
+      --bg-header: rgba(237, 243, 236, 0.94);
+      --bg-card: #F6FAF5;
+      --bg-subtle: #E1ECE0;
+      --bg-panel: #EDF4EC;
+      --ink-main: #1A281E;
+      --ink-muted: #44594A;
+      --ink-faint: #647A6A;
+      --accent-warm: #B85A26;
+      --accent-warm-hover: #99491D;
+      --accent-warm-soft: #F7ECE4;
+      --accent-note: #27537A;
+      --accent-note-hover: #1D3E5C;
+      --accent-note-soft: #E3EFF7;
+      --accent-read: #236B4B;
+      --accent-read-soft: #DCF2E7;
+      --border-hair: #D3E0D2;
+      --btn-primary-bg: #1F3526;
+      --btn-primary-text: #F6FAF5;
+      --btn-primary-hover: #314F3A;
+      --flash-bg: #FDE68A;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --danger-text: #991B1B;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #111317;
+      --bg-header: rgba(17, 19, 23, 0.94);
+      --bg-card: #1A1D24;
+      --bg-subtle: #242934;
+      --bg-panel: #161920;
+      --ink-main: #EAECEF;
+      --ink-muted: #A6B0BF;
+      --ink-faint: #7E8899;
+      --accent-warm: #E5844E;
+      --accent-warm-hover: #F09866;
+      --accent-warm-soft: rgba(229, 132, 78, 0.16);
+      --accent-note: #74A9F7;
+      --accent-note-hover: #96BFFA;
+      --accent-note-soft: rgba(116, 169, 247, 0.16);
+      --accent-read: #5CC996;
+      --accent-read-soft: rgba(92, 201, 150, 0.15);
+      --border-hair: #2A303C;
+      --btn-primary-bg: #EAECEF;
+      --btn-primary-text: #111317;
+      --btn-primary-hover: #FFFFFF;
+      --flash-bg: rgba(250, 204, 21, 0.32);
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(239, 68, 68, 0.35);
+      --danger-text: #FCA5A5;
+    }
+
+    /* Reading Preferences CSS Vars */
+    :root {
+      --reader-font-size: 16px;
+      --reader-line-height: 1.85;
+      --reader-max-width: 760px;
+      --reader-font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-main);
+      font-family: var(--reader-font-family);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .serif-title {
+      font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    }
+
+    .reader-container {
+      max-width: var(--reader-max-width);
+    }
+
+    .reader-prose {
+      font-size: var(--reader-font-size);
+      line-height: var(--reader-line-height);
+    }
+
+    /* Semantic Surface Helpers */
+    .surface-header {
+      background-color: var(--bg-header);
+      border-color: var(--border-hair);
+    }
+    .surface-card {
+      background-color: var(--bg-card);
+      border-color: var(--border-hair);
+    }
+    .surface-panel {
+      background-color: var(--bg-panel);
+      border-color: var(--border-hair);
+    }
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+    }
+    .border-hair {
+      border-color: var(--border-hair);
+    }
+    .text-main { color: var(--ink-main); }
+    .text-muted { color: var(--ink-muted); }
+    .text-faint { color: var(--ink-faint); }
+    .text-warm { color: var(--accent-warm); }
+    .bg-warm { background-color: var(--accent-warm); }
+    .bg-warm-soft { background-color: var(--accent-warm-soft); }
+    .text-note { color: var(--accent-note); }
+    .bg-note { background-color: var(--accent-note); }
+    .bg-note-soft { background-color: var(--accent-note-soft); }
+    .text-read { color: var(--accent-read); }
+    .bg-read { background-color: var(--accent-read); }
+    .bg-read-soft { background-color: var(--accent-read-soft); }
+    .btn-primary {
+      background-color: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+    .btn-primary:hover {
+      background-color: var(--btn-primary-hover);
+    }
+
+    /* Clickable feed card hover */
+    .feed-card {
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .feed-card:hover {
+      border-color: var(--accent-warm);
+      transform: translateY(-1px);
+    }
+
+    /* Note anchor units */
+    .anchor-unit {
+      transition: background-color 0.16s ease;
+      border-radius: 4px;
+    }
+
+    body.note-mode-active .anchor-unit {
+      cursor: pointer;
+      border-bottom: 1.5px dashed var(--accent-note);
+      padding: 1px 0;
+    }
+
+    body.note-mode-active .anchor-unit:hover,
+    body.note-mode-active .anchor-unit:active {
+      background-color: var(--accent-note-soft);
+    }
+
+    .anchor-unit.has-note {
+      background-color: var(--accent-note-soft);
+      border-radius: 3px;
+    }
+
+    .anchor-unit.flash-highlight {
+      animation: flashAnchor 1.8s ease;
+    }
+
+    @keyframes flashAnchor {
+      0% { background-color: var(--flash-bg); }
+      100% { background-color: var(--accent-note-soft); }
+    }
+
+    /* Subscript note badge */
+    .note-sub {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: sub;
+      font-size: 0.7rem;
+      font-weight: 700;
+      line-height: 1;
+      min-width: 1.35rem;
+      height: 1.2rem;
+      padding: 0 0.32rem;
+      margin: 0 2px 0 3px;
+      border-radius: 9999px;
+      background-color: var(--accent-note-soft);
+      color: var(--accent-note);
+      border: 1px solid var(--accent-note);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+      position: relative;
+      top: 0.15em;
+    }
+
+    .note-sub:hover {
+      background-color: var(--accent-note);
+      color: var(--bg-card);
+      transform: translateY(-1px);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen pb-24" data-theme="paper">
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 border-b surface-header backdrop-blur-md">
+    <div class="mx-auto reader-container px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-warm text-white font-bold shadow-xs text-base">
+            晨
+          </div>
+          <div class="min-w-0">
+            <h1 class="serif-title text-base sm:text-lg font-bold tracking-tight text-main truncate">
+              每日兴趣简报
+            </h1>
+            <p id="headerSubtitle" class="text-xs text-faint truncate">
+              壳子固定 · 每日追加更新，笔记与归档本地持久保存
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Quick Dark Mode Toggle -->
+          <button
+            id="btnQuickDark"
+            type="button"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-hair surface-card text-muted hover:opacity-85 transition"
+            title="快速切换日间 / 夜间模式"
+            aria-label="切换夜间模式"
+          >
+            <span id="quickDarkIcon" class="text-sm">🌙</span>
+          </button>
+
+          <!-- Appearance Customize Button -->
+          <button
+            id="btnOpenAppearance"
+            type="button"
+            class="inline-flex items-center gap-1 rounded-lg border border-hair surface-card px-2.5 py-1.5 text-xs font-medium text-main hover:opacity-85 transition"
+            title="自定义外观（主题/夜间/字号/行距/字体）"
+          >
+            <span class="font-serif font-bold">Aa</span>
+            <span class="hidden sm:inline">外观</span>
+          </button>
+
+          <!-- Export MD Button -->
+          <button
+            id="btnOpenExport"
+            type="button"
+            class="inline-flex items-center gap-1 rounded-lg border border-hair surface-card px-2.5 py-1.5 text-xs font-medium text-main hover:opacity-85 transition"
+            title="导出为 Markdown 文件"
+          >
+            <span>导出 MD</span>
+          </button>
+
+          <!-- Data Source & Backup Button -->
+          <button
+            id="btnOpenSettings"
+            type="button"
+            class="inline-flex items-center gap-1 rounded-lg border border-hair surface-card px-2.5 py-1.5 text-xs font-medium text-main hover:opacity-85 transition"
+            title="方案 A 数据源与本地备份"
+          >
+            <span>数据源</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Navigation Tabs -->
+      <nav class="mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="主导航">
+        <button
+          type="button"
+          data-tab="today"
+          class="nav-tab inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium transition whitespace-nowrap"
+        >
+          <span>☀️ 今日早报</span>
+        </button>
+        <button
+          type="button"
+          data-tab="archive"
+          class="nav-tab inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium transition whitespace-nowrap"
+        >
+          <span>📚 已读归档</span>
+          <span id="badgeArchiveCount" class="rounded-full surface-subtle px-1.5 py-0.5 text-[11px] font-semibold text-muted">0</span>
+        </button>
+        <button
+          type="button"
+          data-tab="notes"
+          class="nav-tab inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium transition whitespace-nowrap"
+        >
+          <span>✎ 我的笔记</span>
+          <span id="badgeNotesCount" class="rounded-full surface-subtle px-1.5 py-0.5 text-[11px] font-semibold text-muted">0</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Note Mode Active Banner -->
+    <div id="noteModeBanner" class="hidden border-t border-hair bg-note-soft px-4 py-2">
+      <div class="mx-auto flex reader-container items-center justify-between gap-2 text-xs sm:text-sm text-note">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-note text-[11px] font-bold text-white">✎</span>
+          <span><strong>笔记选点模式</strong>：点击正文或思考区任意一句话，在该处打上下角标笔记。</span>
+        </div>
+        <button
+          id="btnExitNoteMode"
+          type="button"
+          class="shrink-0 rounded-md surface-card px-2.5 py-1 text-xs font-semibold text-note border border-hair hover:opacity-85 transition"
+        >
+          退出
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="mx-auto reader-container px-4 pt-5">
+
+    <!-- TAB 1: TODAY BRIEFING (List Mode OR Article Detail Mode) -->
+    <section id="viewToday" class="space-y-4">
+
+      <!-- 1A. BRIEFING LIST VIEW (Click-to-open cards) -->
+      <div id="todayListMode" class="space-y-4">
+        <!-- Issue Header Card -->
+        <div class="rounded-2xl border surface-card p-4 sm:p-6 shadow-xs">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="inline-flex items-center gap-1.5 rounded-full bg-warm-soft px-2.5 py-0.5 text-xs font-semibold text-warm">
+                <span>☀️ 每日早报</span>
+                <span id="issueSyncTag">· 测试版实测数据</span>
+              </div>
+              <h2 id="issueTitle" class="serif-title mt-2 text-xl sm:text-2xl font-bold text-main">
+                12 月 17 日 星期四
+              </h2>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label for="issueSelect" class="sr-only">选择期数</label>
+              <select
+                id="issueSelect"
+                class="rounded-lg border border-hair surface-panel px-2.5 py-1.5 text-xs font-medium text-main focus:outline-none"
+              ></select>
+            </div>
+          </div>
+
+          <!-- Highlights -->
+          <div class="mt-4 rounded-xl surface-panel border border-hair p-3.5">
+            <div class="text-xs font-bold tracking-wide text-warm uppercase">今日重点</div>
+            <p id="issueHighlights" class="mt-1 text-sm text-main leading-relaxed"></p>
+          </div>
+
+          <!-- Reading Progress & Category Filter -->
+          <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center gap-3 flex-1">
+              <div class="text-xs font-medium text-muted whitespace-nowrap">
+                今日进度 <span id="progressText" class="font-bold text-main">0 / 5</span>
+              </div>
+              <div class="h-2 flex-1 max-w-[180px] overflow-hidden rounded-full surface-subtle">
+                <div id="progressBar" class="h-full rounded-full bg-read transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div id="todayCategoryPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+          </div>
+        </div>
+
+        <!-- Clickable Article Summary Cards -->
+        <div id="articlesListContainer" class="space-y-3"></div>
+      </div>
+
+      <!-- 1B. ARTICLE DETAIL READER VIEW -->
+      <div id="todayDetailMode" class="hidden space-y-4">
+        <!-- Sticky-like Back & Prev/Next Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border surface-card px-3.5 py-2.5">
+          <button
+            id="btnBackToList"
+            type="button"
+            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-main hover:text-warm transition"
+          >
+            <span>← 返回今日列表</span>
+          </button>
+          <div class="flex items-center gap-1.5">
+            <button
+              id="btnPrevArticle"
+              type="button"
+              class="rounded-lg border border-hair surface-panel px-2.5 py-1 text-xs font-medium text-muted hover:text-main disabled:opacity-40"
+            >
+              上一篇
+            </button>
+            <button
+              id="btnNextArticle"
+              type="button"
+              class="rounded-lg border border-hair surface-panel px-2.5 py-1 text-xs font-medium text-muted hover:text-main disabled:opacity-40"
+            >
+              下一篇
+            </button>
+          </div>
+        </div>
+
+        <!-- Full Article Content Container -->
+        <div id="articleDetailContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: READ ARCHIVE -->
+    <section id="viewArchive" class="hidden space-y-4">
+      <div class="rounded-2xl border surface-card p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="serif-title text-lg sm:text-xl font-bold text-main">已读归档库</h2>
+            <p class="text-xs text-faint mt-0.5">标记已读的文章与配图快照会永久保存在本地归档，每日更新新简报不会覆盖。</p>
+          </div>
+          <button
+            id="btnExportArchiveMd"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg btn-primary px-3 py-1.5 text-xs font-medium transition"
+          >
+            <span>导出归档 MD</span>
+          </button>
+        </div>
+
+        <div class="mt-4 flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <input
+              id="archiveSearchInput"
+              type="text"
+              placeholder="搜索已读标题、关键词或影响思考..."
+              class="w-full rounded-xl border border-hair surface-panel px-3.5 py-2 text-sm text-main placeholder:text-faint focus:outline-none"
+            />
+          </div>
+          <div class="inline-flex rounded-xl border border-hair surface-panel p-1 self-start">
+            <button
+              type="button"
+              data-archive-mode="grouped"
+              class="archive-mode-btn rounded-lg px-3 py-1 text-xs font-medium transition"
+            >
+              按分类分组
+            </button>
+            <button
+              type="button"
+              data-archive-mode="timeline"
+              class="archive-mode-btn rounded-lg px-3 py-1 text-xs font-medium transition"
+            >
+              按时间倒序
+            </button>
+          </div>
+        </div>
+
+        <div id="archiveCategoryPills" class="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+      </div>
+
+      <div id="archiveListContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 3: MY NOTES -->
+    <section id="viewNotes" class="hidden space-y-4">
+      <div class="rounded-2xl border surface-card p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="serif-title text-lg sm:text-xl font-bold text-main">我的下角标笔记</h2>
+            <p class="text-xs text-faint mt-0.5">所有笔记独立保存并关联原文摘句，次日更新简报后依然完整保留。</p>
+          </div>
+          <button
+            id="btnExportNotesMd"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-note px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 transition"
+          >
+            <span>导出全部笔记 MD</span>
+          </button>
+        </div>
+
+        <div class="mt-4 flex flex-col sm:flex-row gap-2.5">
+          <input
+            id="notesSearchInput"
+            type="text"
+            placeholder="搜索笔记内容或原句..."
+            class="flex-1 rounded-xl border border-hair surface-panel px-3.5 py-2 text-sm text-main placeholder:text-faint focus:outline-none"
+          />
+          <div id="notesTagFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        </div>
+      </div>
+
+      <div id="notesListContainer" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- Floating Note Mode Toggle Button (Shown inside Article Detail View) -->
+  <button
+    id="fabNoteMode"
+    type="button"
+    class="hidden fixed bottom-5 right-4 sm:right-6 z-30 inline-flex items-center gap-2 rounded-full bg-note px-4 py-3 text-sm font-semibold text-white shadow-lg hover:opacity-95 active:scale-95 transition"
+    title="点击后选择文章任意位置添加下角标笔记"
+  >
+    <span id="fabNoteIcon">✎</span>
+    <span id="fabNoteLabel">记笔记</span>
+  </button>
+
+  <!-- MODAL 1: Note Create / Edit / Delete -->
+  <div id="noteModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4 backdrop-blur-[1px]">
+    <div class="w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl surface-card border border-hair shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between border-b border-hair px-5 py-3.5">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-note-soft text-xs font-bold text-note" id="noteModalBadge">注</span>
+          <h3 id="noteModalTitle" class="text-sm font-bold text-main">添加下角标笔记</h3>
+        </div>
+        <button id="btnCloseNoteModal" type="button" class="rounded-lg p-1 text-faint hover:text-main">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="rounded-xl surface-panel border-l-4 border border-hair p-3" style="border-left-color: var(--accent-note);">
+          <div class="text-[11px] font-semibold text-faint" id="noteModalArticleRef">出处句子</div>
+          <p id="noteModalQuote" class="mt-1 text-xs sm:text-sm text-main leading-relaxed line-clamp-4"></p>
+        </div>
+
+        <div>
+          <div class="text-xs font-semibold text-muted mb-1.5">笔记标签</div>
+          <div id="noteTagChoices" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div>
+          <label for="noteTextarea" class="block text-xs font-semibold text-muted mb-1.5">你的笔记 / 疑问 / 想法</label>
+          <textarea
+            id="noteTextarea"
+            rows="4"
+            placeholder="记下不懂的概念、想验证的实验思路，或与课程/项目的关联..."
+            class="w-full rounded-xl border border-hair surface-panel p-3 text-sm text-main placeholder:text-faint focus:outline-none"
+          ></textarea>
+        </div>
+
+        <div id="noteDeleteConfirmBar" class="hidden items-center justify-between rounded-xl px-3.5 py-2.5 text-xs" style="background-color: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-text);">
+          <span>确定要删除这条下角标笔记吗？</span>
+          <div class="flex items-center gap-2">
+            <button id="btnCancelDeleteNote" type="button" class="rounded-md surface-card px-2.5 py-1 font-medium text-muted border border-hair">取消</button>
+            <button id="btnConfirmDeleteNote" type="button" class="rounded-md bg-red-600 px-2.5 py-1 font-semibold text-white">确认删除</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <button
+            id="btnAskDeleteNote"
+            type="button"
+            class="hidden rounded-lg px-3 py-2 text-xs font-semibold text-red-500 hover:opacity-80 transition"
+          >
+            删除此笔记
+          </button>
+          <div class="ml-auto flex items-center gap-2">
+            <button
+              id="btnCancelNoteModal"
+              type="button"
+              class="rounded-xl border border-hair surface-panel px-4 py-2 text-xs sm:text-sm font-medium text-muted hover:text-main"
+            >
+              取消
+            </button>
+            <button
+              id="btnSaveNote"
+              type="button"
+              class="rounded-xl bg-note px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:opacity-90 transition"
+            >
+              保存并打角标
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Appearance Customization (Theme / Dark Mode / Font / Spacing / Width) -->
+  <div id="appearanceModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4 backdrop-blur-[1px]">
+    <div class="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl surface-card border border-hair shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between border-b border-hair px-5 py-3.5">
+        <div>
+          <h3 class="text-sm font-bold text-main">页面外观自定义</h3>
+          <p class="text-[11px] text-faint">设置自动保存在本地，适配手机与夜间阅读</p>
+        </div>
+        <button id="btnCloseAppearanceModal" type="button" class="rounded-lg p-1 text-faint hover:text-main">✕</button>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <!-- Theme Picker -->
+        <div>
+          <div class="text-xs font-bold text-muted mb-2">阅读主题</div>
+          <div id="themePicker" class="grid grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- Font Size -->
+        <div>
+          <div class="flex items-center justify-between text-xs font-bold text-muted mb-2">
+            <span>正文字号</span>
+            <span id="fontSizeLabel" class="font-normal text-faint">16px</span>
+          </div>
+          <div id="fontSizePicker" class="grid grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- Line Height -->
+        <div>
+          <div class="text-xs font-bold text-muted mb-2">行距密度</div>
+          <div id="lineHeightPicker" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Font Family -->
+        <div>
+          <div class="text-xs font-bold text-muted mb-2">正文字体</div>
+          <div id="fontFamilyPicker" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Page Width -->
+        <div>
+          <div class="text-xs font-bold text-muted mb-2">阅读栏宽</div>
+          <div id="widthPicker" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="pt-1 flex justify-end">
+          <button id="btnResetAppearance" type="button" class="text-xs font-medium text-faint hover:text-main underline">
+            恢复默认外观
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Export Markdown -->
+  <div id="exportModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4 backdrop-blur-[1px]">
+    <div class="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl surface-card border border-hair shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between border-b border-hair px-5 py-3.5">
+        <h3 class="text-sm font-bold text-main">导出为 Markdown (.md)</h3>
+        <button id="btnCloseExportModal" type="button" class="rounded-lg p-1 text-faint hover:text-main">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <label class="flex items-center gap-2.5 rounded-xl border border-hair surface-panel p-3 cursor-pointer">
+          <input type="checkbox" id="chkIncludeNotes" checked class="h-4 w-4 rounded accent-[#2B4C7E]" />
+          <div>
+            <div class="text-sm font-medium text-main">附带我的下角标笔记与配图链接</div>
+            <div class="text-xs text-faint">以 Markdown 图片与脚注引用格式输出，方便归档进拾知笔记</div>
+          </div>
+        </label>
+
+        <div class="grid grid-cols-1 gap-2">
+          <button id="btnDownloadCurrentIssueMd" type="button" class="w-full rounded-xl bg-warm px-4 py-2.5 text-sm font-semibold text-white hover:opacity-95 transition">
+            下载本期全部简报 (.md)
+          </button>
+          <button id="btnCopyCurrentIssueMd" type="button" class="w-full rounded-xl border border-hair surface-panel px-4 py-2.5 text-sm font-medium text-main hover:opacity-85 transition">
+            复制本期 Markdown 到剪贴板
+          </button>
+          <button id="btnDownloadArchiveFromModal" type="button" class="w-full rounded-xl border border-hair surface-panel px-4 py-2.5 text-sm font-medium text-main hover:opacity-85 transition">
+            仅下载「已读归档」合集 (.md)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Plan A Data Source & Backup -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4 backdrop-blur-[1px]">
+    <div class="w-full sm:max-w-xl max-h-[88vh] flex flex-col rounded-t-2xl sm:rounded-2xl surface-card border border-hair shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between border-b border-hair px-5 py-3.5 shrink-0">
+        <div>
+          <h3 class="text-sm font-bold text-main">方案 A 数据源与本地持久化备份</h3>
+          <p class="text-[11px] text-faint">每日新简报采用「追加归档」，不会清除你的笔记与已读记录</p>
+        </div>
+        <button id="btnCloseSettingsModal" type="button" class="rounded-lg p-1 text-faint hover:text-main">✕</button>
+      </div>
+
+      <div class="p-5 space-y-5 overflow-y-auto">
+        <!-- Remote URL Sync -->
+        <div class="space-y-2">
+          <label for="apiEndpointInput" class="block text-xs font-bold text-main">1. Google Apps Script 只读 JSON 接口（方案 A）</label>
+          <div class="flex gap-2">
+            <input
+              id="apiEndpointInput"
+              type="url"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              class="flex-1 rounded-xl border border-hair surface-panel px-3 py-2 text-xs sm:text-sm text-main focus:outline-none"
+            />
+            <button id="btnSyncRemote" type="button" class="shrink-0 rounded-xl bg-warm px-3.5 py-2 text-xs font-semibold text-white hover:opacity-95 transition">
+              保存并同步
+            </button>
+          </div>
+          <p id="syncStatusText" class="text-xs text-faint">
+            当前使用内置 2026-12-17 实测数据。同步新简报时仅追加/合并期数，绝不覆盖本地笔记与已读归档。
+          </p>
+        </div>
+
+        <!-- Local JSON Import -->
+        <div class="space-y-2 border-t border-hair pt-4">
+          <div class="text-xs font-bold text-main">2. 本地测试：导入一期新简报 JSON（合并追加）</div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-hair surface-panel px-3.5 py-2 text-xs font-medium text-main hover:opacity-85">
+              <span>选择 .json 导入</span>
+              <input id="jsonFileInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <button id="btnDownloadSampleJson" type="button" class="rounded-xl border border-hair surface-card px-3.5 py-2 text-xs font-medium text-muted hover:text-main">
+              下载数据结构模板
+            </button>
+            <button id="btnResetDemoData" type="button" class="rounded-xl border border-hair surface-card px-3.5 py-2 text-xs font-medium text-muted hover:text-main">
+              恢复默认期数
+            </button>
+          </div>
+        </div>
+
+        <!-- Full Local Backup (Notes + Archive + Prefs) -->
+        <div class="space-y-2 border-t border-hair pt-4">
+          <div class="text-xs font-bold text-main">3. 笔记与已读归档完整备份（换设备/防清缓存）</div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnExportBackup" type="button" class="rounded-xl bg-note px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90">
+              导出我的全部数据备份 (.json)
+            </button>
+            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-hair surface-panel px-3.5 py-2 text-xs font-medium text-main hover:opacity-85">
+              <span>从备份恢复</span>
+              <input id="backupFileInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- GAS Bridge Preview -->
+        <div class="space-y-2 border-t border-hair pt-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-main">4. 方案 A 桥接脚本</span>
+            <button id="btnCopyGasCode" type="button" class="text-xs font-semibold text-note hover:underline">复制 GAS 桥接代码</button>
+          </div>
+          <div class="rounded-xl surface-panel border border-hair p-3 text-xs text-muted leading-relaxed">
+            每天早上 8:00（北京时间）定时任务向 Google 表格追加新的一行期数；前端打开时自动拉取合并，往期简报、你的下角标笔记和已读分类归档都会持续沉淀，不会丢失。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toastEl"
+    class="pointer-events-none fixed top-20 left-1/2 z-50 -translate-x-1/2 translate-y-2 opacity-0 transition-all duration-200 rounded-full btn-primary px-4 py-2 text-xs font-medium shadow-lg"
+  ></div>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT GROUNDED DATASET (2026-12-17 北京时间 · 含实测来源配图)
+    // =========================================================================
+    const DEFAULT_ISSUES = [
+      {
+        id: "issue-2026-12-17",
+        date: "2026-12-17",
+        displayDate: "12 月 17 日 星期四",
+        highlights: "G20 迈阿密峰会通过《多拉尔宣言》但巴西拒签；台积电敲定 226 亿美元得州芯片园区；Anthropic 经济指数改为月更；Slip Robotics 获 6,000 万美元融资拓展重载货台机器人；JQI 芯片实现单色激光免调谐三色转换。",
+        articles: [
+          {
+            id: "20261217-01",
+            index: "01",
+            category: "国际与政策",
+            eventDate: "2026-12-15",
+            title: "G20 迈阿密峰会通过《多拉尔宣言》，巴西拒绝签署且气候与冲突议题缺席",
+            excerpt: "宣言聚焦经济增长、能源安全与私营主导创新，未提及气候变化、乌克兰战争与关税；巴西拒签、南非未获邀请。",
+            image: {
+              url: "https://www.aljazeera.com/wp-content/uploads/2026/12/reuters_6b21a570-1797367152.jpg?resize=770%2C513&quality=80",
+              caption: "2026 年 G20 迈阿密多拉尔峰会讨论现场，议题高度向能源安全与 AI 监管收敛。",
+              source: "Al Jazeera / Reuters"
+            },
+            paragraphs: [
+              "2026 年 12 月 15 日，二十国集团（G20）迈阿密峰会在美国佛罗里达州多拉尔闭幕并发布《多拉尔宣言》（Doral Declaration）。与往届多边宣言通常覆盖气候变化与地区冲突不同，本次文件将核心篇幅集中在经济增长、能源安全、贸易及私营部门主导的技术创新，并明确呼吁国际标准组织支持由私营企业牵头的创新与“适度监管”。",
+              "各方分歧在签署阶段公开化：巴西拒绝签署该宣言，批评文本未提及气候变化、乌克兰战争、关税及中东局势；而 G20 成员国南非此次未获美方邀请。白宫方面将宣言定调为聚焦务实增长与能源主导的成果，但多边议题的显著收缩意味着国际技术标准与经贸协调的共识基础正在重新划界。后续轮值主席国能否弥合分歧、宣言中的“适度监管”将如何落到各国 AI 与贸易立法中，仍有待观察。"
+            ],
+            impact: {
+              projectTag: "政策与日常判断",
+              analysis: "宣言把“国际标准组织支持私营主导创新”写进高层共识，直接关系到未来半导体、AI 工具和跨境开源生态的标准走向。作为理工科学生，技术选型与升学深造方向需要兼顾中美及多边标准分化的现实。",
+              question: "当 G20 不再把气候与关税写进共同宣言，各国在 AI 监管与技术标准上的分歧会如何传导到开源工具和芯片供应链？",
+              verification: "初步判断短期内美欧与新兴市场的技术合规门槛会继续分化。接下来 1 至 2 个月可跟踪欧盟与美国科技监管机构的配套细则，以及国际标准组织（如 IEEE、ISO）在 AI 与能源芯片领域的最新工作组决议。"
+            },
+            source: {
+              org: "The White House / Al Jazeera",
+              title: "Doral Declaration & G20 Final Day Coverage",
+              url: "https://www.whitehouse.gov/presidential-actions/2026/12/doral-declaration/"
+            }
+          },
+          {
+            id: "20261217-02",
+            index: "02",
+            category: "半导体与硬件",
+            eventDate: "2026-12-16",
+            title: "台积电选定得克萨斯州布拉索斯县建 226 亿美元芯片园区，在美布局扩至第二基地",
+            excerpt: "继亚利桑那之后再添美国大型制造基地，一期预计创造 2,099 个岗位，得州提供超 2.6 亿美元州级补贴。",
+            image: {
+              url: "https://d3lzcn6mbbadaf.cloudfront.net/media/details/ANI-20261216090650.jpg",
+              caption: "台积电宣布在得克萨斯州布拉索斯县建设新半导体制造园区，扩大在美 AI 芯片产能版图。",
+              source: "ANI News"
+            },
+            paragraphs: [
+              "2026 年 12 月 15 日至 16 日，美国得克萨斯州州长格雷格·阿博特（Greg Abbott）宣布，台积电（TSMC）已选定得州东南部布拉索斯县建设一座总投资 226 亿美元的半导体制造园区。此前台积电在美产能高度集中在亚利桑那州（并在 12 月刚启动亚利桑那扩建动工），此次落子标志着其在美国正式开辟第二个大型制造基地。",
+              "按公布方案，园区一期预计创造 2,099 个就业岗位。得州政府批准了超过 2.6 亿美元的州级补助——包括 2.3 亿美元的得州半导体创新基金与 3,149 万美元的企业基金，约占总投资额的 1%。此举背后是美国头部 AI 客户对本土先进产能的持续施压，也使台积电在得州与三星晶圆厂形成近距离竞争。不过，官方目前尚未公布具体动工日期、制程节点分配和最终量产时间表，建厂成本与工程人才配套仍是最大变量。"
+            ],
+            impact: {
+              projectTag: "电子科学与技术 · 升学就业",
+              analysis: "先进晶圆制造正从单一区域集中转向多中心本地化扩产，配套的半导体工艺、器件物理、封装测试与 EDA/嵌入式验证岗位周期被显著拉长，对电子科学与技术专业本科生规划读研方向（微电子/集成电路 vs. 光电系统）具有直接参考价值。",
+              question: "得州新园区落地的到底是先进逻辑制程还是成熟/特色工艺，它对未来 3 至 5 年芯片行业校招结构意味着什么？",
+              verification: "初步判断大概率优先承接 AI 算力相关的先进制程或先进封装需求，但爬坡周期至少需 3 年以上。可跟踪台积电下季度财报法说会（Earnings Call）中关于美国资本开支占比、良率爬坡和得州厂制程定位的披露。"
+            },
+            source: {
+              org: "Ad Hoc News (citing Reuters)",
+              title: "TSMC selects Texas for USD 22.6 billion campus",
+              url: "https://www.ad-hoc-news.de/boerse/news/corporate-news/tsmc-stock-tsmc-selects-texas-for-usd-22-6-billion-campus/70678704"
+            }
+          },
+          {
+            id: "20261217-03",
+            index: "03",
+            category: "科技与AI",
+            eventDate: "2026-12-15",
+            title: "Anthropic 经济指数改为按月发布标准化数据，首次同步公开 API 与编程工具月度序列",
+            excerpt: "数据覆盖截至 2026 年 10 月，首次把 Chat、Cowork、1P API 与 Claude Code 纳入统一月度追踪口径。",
+            image: {
+              url: "https://assets.claude.com/0f6b8142bf38a2c81f9efd5f46c064eb9bb44c18.jpg?w=2560&q=70&fm=webp&fit=max",
+              caption: "Anthropic Economic Index 2026 年 12 月数据发布专题图，转为月度标准化数据集。",
+              source: "Anthropic Research"
+            },
+            paragraphs: [
+              "2026 年 12 月 15 日，Anthropic 宣布升级其“经济指数”（Anthropic Economic Index）发布机制：由过去不定期发布大型报告，转为按月公开标准化数据集。本次发布覆盖截至 2026 年 10 月的观测数据，系统底层监测管线改进后已能以接近实时的节奏追踪 AI 在真实工作流中的使用变化。",
+              "数据维度上，本次同时公开了四条产品线的月度时间序列：对话端 Chat 数据回溯至 2024 年 4 月，而 Cowork、第一方（1P）API 与命令行编程助手 Claude Code 的月度数据从 2026 年 4 月起连续记录。相比以往仅靠问卷估算 AI 渗透率，这类按月公开的一手调用分布能更客观地反映编程、文档与自动化任务的结构迁移。但需要注意，该数据仅反映 Anthropic 单一生态的活跃样本，且存在约两个月的披露滞后，不能直接等同于全行业全模型份额。"
+            ],
+            impact: {
+              projectTag: "AI 工具 · 拾知笔记 / 拾页英语",
+              analysis: "把个人工作流数据与权威月度基准对照，能更冷静地判断哪些场景真正在靠 API 和代码工具提效、哪些只是短期尝鲜。对于你同时维护「拾页英语」和「每日简报」这类个人工具，API 调用成本与任务自动化比例是决定架构选型的关键指标。",
+              question: "在真实开发者与学习者场景中，API 自动化任务与直接对话式交互的增长剪刀差是否在拉大？",
+              verification: "初步判断结构化脚本/API 调用（如定时简报、批量词库处理）的留存率会高于纯聊天。可以直接下载本次公开的月度 CSV 数据集，用 Python 对比 2026 年 4 月至 10 月期间 1P API 与 Claude Code 占比的环比斜率。"
+            },
+            source: {
+              org: "Anthropic Research",
+              title: "Anthropic Economic Index data release: December 2026",
+              url: "https://www.anthropic.com/research/economic-index-data-release-december-2026"
+            }
+          },
+          {
+            id: "20261217-04",
+            index: "04",
+            category: "机器人与嵌入式",
+            eventDate: "2026-12-16",
+            title: "Slip Robotics 完成 6,000 万美元 C 轮融资，5 分钟自动装卸机器人向重载货运延伸",
+            excerpt: "由 Event Horizon Capital 领投，主打 5 分钟完成整车装卸的月台自动化机器人向更重载货运场景扩展。",
+            image: null,
+            paragraphs: [
+              "2026 年 12 月 16 日，工业物流自动化公司 Slip Robotics 宣布完成 6,000 万美元 C 轮融资，由 Event Horizon Capital 领投。此前仓储机器人多聚焦库内轻载分拣或叉车辅助，月台与货车车厢衔接处因为坡度变化、光照复杂和载荷分布不均，一直是人工装卸的瓶颈环节。",
+              "Slip Robotics 主打的自动装卸平台能够在约 5 分钟内将整车货物自动送入或拉出拖车车厢，本轮融资将重点用于把系统能力从常规托盘拓展至更重载的货运场景。从工程角度看，这类落地型移动机器人的核心竞争力不在炫技的通用形态，而在高负载下的底盘姿态控制、低延迟环境感知与连续运行的可靠性。目前公司尚未公开重载版本在不同路面坡度下的故障率与单台运维成本，实际投资回报周期仍需在大规模仓网部署中验证。"
+            ],
+            impact: {
+              projectTag: "智能车竞赛 · 球形机器人",
+              analysis: "工业月台场景与智能车/球形机器人在复杂路面上的核心痛点相通：当负载质量、惯量或接触摩擦变化时，固定参数的 PID 往往会出现超调或响应变慢，端到端控制环路的确定性延迟比纸面算力更关键。",
+              question: "在球形机器人或智能车上，如果重心偏移或地面摩擦系数突变，纯 PID 控制器与带前馈/自适应增益的控制律在实测稳态误差上差多少？",
+              verification: "初步判断单靠固定 PID 在扰动下易振荡。可在你现有的 RT1180 平台上做一个低成本对照实验：给车体增加 15% 配重或在低摩擦板面测试同一弯道，记录 IMU 姿态角超调量与 95 分位控制周期延迟。"
+            },
+            source: {
+              org: "Supply Chain Digital",
+              title: "Slip Robotics Raises US$60m to Automate Heavy Dock Loading",
+              url: "https://supplychaindigital.com/logistics/forklifts-freight-slip-robotics-automates-the-dock"
+            }
+          },
+          {
+            id: "20261217-05",
+            index: "05",
+            category: "光电与物理",
+            eventDate: "2026-12-09",
+            title: "联合量子研究所开发微型光学芯片，无需主动调谐即可将单色激光稳定转为三种新色光",
+            excerpt: "通过片上微型谐振环结构排列克服加工容差难题，无需额外加热调谐即可实现多波长激光转换。",
+            image: null,
+            paragraphs: [
+              "2026 年 12 月 9 日，美国联合量子研究所（Joint Quantum Institute, JQI）公布了一项集成光子学突破：研究团队设计出一款微型光学芯片，能够可靠地将单一颜色的输入激光直接转换为三种全新的光波长。此前，在片上实现高效的非线性光学频率转换，往往需要精密的外部温控加热或复杂的电子主动调谐来补偿微纳加工误差，导致系统体积大、功耗高且对环境波动敏感。",
+              "该团队通过巧妙排列片上微型谐振环（microscopic rings）的几何拓扑结构，在无需额外加热和主动反馈调谐的条件下，克服了长期困扰集成光学的相位匹配与制造容差难题。这一机制有望让量子计算、光学计算和精密光谱测量设备的片上光源更紧凑、更稳定。不过，该成果目前仍处于实验室芯片验证阶段，不同波段的转换效率上限、长期热漂移表现及量产晶圆良率尚待后续工程数据确认。"
+            ],
+            impact: {
+              projectTag: "光电感知 · 光盘光谱仪",
+              analysis: "微型谐振环免调谐实现多波长转换，本质上是利用结构色散和几何共振来替代笨重的外部机械/温控调节。这和你在做光盘光谱仪时处理衍射光栅色散、狭缝对准与波长标定的物理直觉高度呼应——结构几何决定了光学系统的鲁棒性上限。",
+              question: "片上微环谐振器的自由光谱范围（FSR）和品质因数（Q 值）在免调谐设计中是如何权衡的？",
+              verification: "初步判断提高结构容差通常会以牺牲部分峰值转换效率或展宽谐振峰为代价。可以结合大二光学课的法布里-珀罗谐振腔公式，在光盘光谱仪实验中对比不同入射角下光谱峰宽（FWHM）的变化，直觉理解谐振选频与容差的取舍。"
+            },
+            source: {
+              org: "ScienceDaily (Joint Quantum Institute)",
+              title: "A tiny chip creates new colors of light and cracks a longstanding physics problem",
+              url: "https://www.sciencedaily.com/releases/2026/12/261208005203.htm"
+            }
+          }
+        ]
+      }
+    ];
+
+    const GAS_BRIDGE_TEMPLATE = `// Google Apps Script 桥接脚本（方案 A · 追加式归档）
+function doGet() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("DailyBriefing");
+  const rows = sheet.getDataRange().getValues();
+  // 约定：A列=期数ID, B列=日期, C列=展示日期, D列=今日重点, E列=文章JSON数组
+  const issues = [];
+  for (let i = 1; i < rows.length; i++) {
+    if (!rows[i][0]) continue;
+    try {
+      issues.push({
+        id: String(rows[i][0]),
+        date: String(rows[i][1]),
+        displayDate: String(rows[i][2]),
+        highlights: String(rows[i][3]),
+        articles: JSON.parse(rows[i][4] || "[]")
+      });
+    } catch (err) {}
+  }
+  return ContentService
+    .createTextOutput(JSON.stringify({ issues: issues.reverse() }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    const NOTE_TAGS = ["待查概念", "实验灵感", "关联课程", "延伸追问"];
+
+    const DEFAULT_PREFS = {
+      theme: "paper",       // paper | light | green | dark
+      fontSize: 16,         // 14 | 16 | 18 | 20
+      lineHeight: 1.85,     // 1.6 | 1.85 | 2.1
+      fontFamily: "sans",   // sans | serif
+      maxWidth: 760         // 640 | 760 | 900
+    };
+
+    // =========================================================================
+    // 2. SAFE STORAGE & PERSISTENT MERGE STATE
+    // =========================================================================
+    const STORAGE_KEYS = {
+      ISSUES: "daily_briefing_issues_v2",
+      READ_MAP: "daily_briefing_read_v2",
+      NOTES: "daily_briefing_notes_v2",
+      ENDPOINT: "daily_briefing_endpoint_v2",
+      PREFS: "daily_briefing_prefs_v2"
+    };
+
+    function safeGetStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        return JSON.parse(raw);
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {}
+    }
+
+    // Merge incoming issues without losing older issues stored locally
+    function mergeIssuesKeepHistory(existing, incoming) {
+      const map = new Map();
+      (existing || []).forEach(iss => { if (iss && iss.id) map.set(iss.id, iss); });
+      (incoming || []).forEach(iss => { if (iss && iss.id) map.set(iss.id, iss); });
+      return Array.from(map.values()).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    }
+
+    const state = {
+      issues: safeGetStorage(STORAGE_KEYS.ISSUES, null) || DEFAULT_ISSUES,
+      currentIssueId: null,
+      selectedArticleId: null, // null => list view; articleId => detail view
+      activeTab: "today",      // today | archive | notes
+      todayCategory: "全部",
+      archiveCategory: "全部",
+      archiveMode: "grouped",  // grouped | timeline
+      archiveSearch: "",
+      notesTagFilter: "全部",
+      notesSearch: "",
+      isNoteMode: false,
+      readMap: safeGetStorage(STORAGE_KEYS.READ_MAP, {}),
+      notes: safeGetStorage(STORAGE_KEYS.NOTES, []),
+      endpointUrl: safeGetStorage(STORAGE_KEYS.ENDPOINT, ""),
+      prefs: Object.assign({}, DEFAULT_PREFS, safeGetStorage(STORAGE_KEYS.PREFS, {})),
+      modalContext: null,
+      expandedArchivedIds: {}
+    };
+
+    if (!Array.isArray(state.issues) || state.issues.length === 0) {
+      state.issues = DEFAULT_ISSUES;
+    }
+    state.currentIssueId = state.issues[0].id;
+
+    // =========================================================================
+    // 3. APPLY APPEARANCE PREFERENCES
+    // =========================================================================
+    function applyPreferences() {
+      const p = state.prefs;
+      document.body.setAttribute("data-theme", p.theme || "paper");
+      document.documentElement.style.setProperty("--reader-font-size", (p.fontSize || 16) + "px");
+      document.documentElement.style.setProperty("--reader-line-height", String(p.lineHeight || 1.85));
+      document.documentElement.style.setProperty("--reader-max-width", (p.maxWidth || 760) + "px");
+      const fontStack = p.fontFamily === "serif"
+        ? '"Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif'
+        : '"Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif';
+      document.documentElement.style.setProperty("--reader-font-family", fontStack);
+
+      const quickIcon = document.getElementById("quickDarkIcon");
+      if (quickIcon) {
+        quickIcon.textContent = p.theme === "dark" ? "☀️" : "🌙";
+      }
+      safeSetStorage(STORAGE_KEYS.PREFS, p);
+    }
+
+    function renderAppearanceModalControls() {
+      const p = state.prefs;
+
+      const themes = [
+        { id: "paper", label: "晨纸", swatch: "#FAF8F5", text: "#1C1917" },
+        { id: "light", label: "纯白", swatch: "#FFFFFF", text: "#111827" },
+        { id: "green", label: "护眼", swatch: "#EDF3EC", text: "#1A281E" },
+        { id: "dark",  label: "夜间", swatch: "#111317", text: "#EAECEF" }
+      ];
+      document.getElementById("themePicker").innerHTML = themes.map(t => {
+        const active = p.theme === t.id;
+        return `
+          <button type="button" data-pref-theme="${t.id}" class="flex flex-col items-center gap-1.5 rounded-xl border p-2.5 text-xs font-semibold transition ${active ? "ring-2 ring-[#C25E28] border-transparent" : "border-hair"} " style="background-color:${t.swatch}; color:${t.text};">
+            <span>${t.label}</span>
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("fontSizeLabel").textContent = `${p.fontSize}px`;
+      const sizes = [
+        { val: 14, label: "小" },
+        { val: 16, label: "标准" },
+        { val: 18, label: "大" },
+        { val: 20, label: "特大" }
+      ];
+      document.getElementById("fontSizePicker").innerHTML = sizes.map(s => {
+        const active = Number(p.fontSize) === s.val;
+        return `<button type="button" data-pref-size="${s.val}" class="rounded-xl border px-2 py-2 text-xs font-medium transition ${active ? "bg-warm text-white border-transparent" : "border-hair surface-panel text-main"}">${s.label}</button>`;
+      }).join("");
+
+      const heights = [
+        { val: 1.6, label: "紧凑" },
+        { val: 1.85, label: "舒适" },
+        { val: 2.1, label: "宽松" }
+      ];
+      document.getElementById("lineHeightPicker").innerHTML = heights.map(h => {
+        const active = Number(p.lineHeight) === h.val;
+        return `<button type="button" data-pref-lh="${h.val}" class="rounded-xl border px-2 py-2 text-xs font-medium transition ${active ? "bg-warm text-white border-transparent" : "border-hair surface-panel text-main"}">${h.label}</button>`;
+      }).join("");
+
+      const fonts = [
+        { val: "sans", label: "现代黑体（无衬线）" },
+        { val: "serif", label: "报刊宋体（衬线）" }
+      ];
+      document.getElementById("fontFamilyPicker").innerHTML = fonts.map(f => {
+        const active = p.fontFamily === f.val;
+        return `<button type="button" data-pref-font="${f.val}" class="rounded-xl border px-2 py-2 text-xs font-medium transition ${active ? "bg-warm text-white border-transparent" : "border-hair surface-panel text-main"}">${f.label}</button>`;
+      }).join("");
+
+      const widths = [
+        { val: 640, label: "聚焦窄栏" },
+        { val: 760, label: "标准栏宽" },
+        { val: 900, label: "宽屏阅读" }
+      ];
+      document.getElementById("widthPicker").innerHTML = widths.map(w => {
+        const active = Number(p.maxWidth) === w.val;
+        return `<button type="button" data-pref-width="${w.val}" class="rounded-xl border px-2 py-2 text-xs font-medium transition ${active ? "bg-warm text-white border-transparent" : "border-hair surface-panel text-main"}">${w.label}</button>`;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 4. UTILITIES
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function splitSentences(text) {
+      if (!text) return [];
+      const parts = text.match(/[^。！？；\n]+[。！？；]?/g);
+      return parts ? parts.map(s => s.trim()).filter(Boolean) : [text];
+    }
+
+    function formatShortTime(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return "";
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mi = String(d.getMinutes()).padStart(2, "0");
+      return `${mm}-${dd} ${hh}:${mi}`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastEl");
+      el.textContent = msg;
+      el.classList.remove("opacity-0", "translate-y-2");
+      el.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add("opacity-0", "translate-y-2");
+        el.classList.remove("opacity-100", "translate-y-0");
+      }, 2400);
+    }
+
+    function copyToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg || "已复制到剪贴板");
+        }).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg || "已复制到剪贴板");
+      } catch (e) {
+        showToast("复制失败，请手动复制");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadTextFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType || "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function getCurrentIssue() {
+      return state.issues.find(i => i.id === state.currentIssueId) || state.issues[0];
+    }
+
+    function getArticleNotes(articleId) {
+      return state.notes.filter(n => n.articleId === articleId);
+    }
+
+    function getNoteNumberMapForArticle(articleId) {
+      const map = {};
+      getArticleNotes(articleId).forEach((n, idx) => { map[n.id] = idx + 1; });
+      return map;
+    }
+
+    function findArticleById(articleId) {
+      for (const iss of state.issues) {
+        const found = iss.articles.find(a => a.id === articleId);
+        if (found) return { article: found, issue: iss };
+      }
+      if (state.readMap[articleId]) {
+        return { article: state.readMap[articleId].article, issue: { id: state.readMap[articleId].issueId, displayDate: state.readMap[articleId].displayDate } };
+      }
+      return null;
+    }
+
+    function renderAnchorableText(text, article, blockId) {
+      const sentences = splitSentences(text);
+      const noteNumberMap = getNoteNumberMapForArticle(article.id);
+      return sentences.map((sent, idx) => {
+        const anchorKey = `${article.id}::${blockId}::${idx}`;
+        const attached = state.notes.filter(n => n.anchorKey === anchorKey);
+        const hasNoteClass = attached.length > 0 ? " has-note" : "";
+        const subsHtml = attached.map(n => {
+          const num = noteNumberMap[n.id] || "•";
+          return `<sub class="note-sub" data-note-id="${escapeHtml(n.id)}" title="点击查看/编辑笔记：${escapeHtml(n.content)}">${num}</sub>`;
+        }).join("");
+        return `<span class="anchor-unit${hasNoteClass}" data-article-id="${escapeHtml(article.id)}" data-anchor-key="${escapeHtml(anchorKey)}" data-quote="${escapeHtml(sent)}">${escapeHtml(sent)}</span>${subsHtml}`;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 5. RENDERING: NAVIGATION
+    // =========================================================================
+    function renderNav() {
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        if (isActive) {
+          btn.className = "nav-tab inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition whitespace-nowrap btn-primary shadow-xs";
+        } else {
+          btn.className = "nav-tab inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium transition whitespace-nowrap surface-subtle text-muted hover:text-main";
+        }
+      });
+
+      document.getElementById("badgeArchiveCount").textContent = Object.keys(state.readMap).length;
+      document.getElementById("badgeNotesCount").textContent = state.notes.length;
+
+      document.getElementById("viewToday").classList.toggle("hidden", state.activeTab !== "today");
+      document.getElementById("viewArchive").classList.toggle("hidden", state.activeTab !== "archive");
+      document.getElementById("viewNotes").classList.toggle("hidden", state.activeTab !== "notes");
+
+      const inDetailReader = state.activeTab === "today" && Boolean(state.selectedArticleId);
+      document.body.classList.toggle("note-mode-active", state.isNoteMode && inDetailReader);
+      document.getElementById("noteModeBanner").classList.toggle("hidden", !(state.isNoteMode && inDetailReader));
+
+      const fab = document.getElementById("fabNoteMode");
+      const fabIcon = document.getElementById("fabNoteIcon");
+      const fabLabel = document.getElementById("fabNoteLabel");
+      fab.classList.toggle("hidden", !inDetailReader);
+      if (state.isNoteMode) {
+        fab.style.backgroundColor = "var(--accent-warm)";
+        fabIcon.textContent = "✕";
+        fabLabel.textContent = "退出标注";
+      } else {
+        fab.style.backgroundColor = "var(--accent-note)";
+        fabIcon.textContent = "✎";
+        fabLabel.textContent = "记笔记";
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDERING: TAB 1 (CLICK-TO-OPEN LIST + DETAIL READER)
+    // =========================================================================
+    function renderTodayView() {
+      const issue = getCurrentIssue();
+      if (!issue) return;
+
+      const listModeEl = document.getElementById("todayListMode");
+      const detailModeEl = document.getElementById("todayDetailMode");
+
+      if (state.selectedArticleId) {
+        listModeEl.classList.add("hidden");
+        detailModeEl.classList.remove("hidden");
+        renderArticleDetail(issue, state.selectedArticleId);
+        return;
+      }
+
+      listModeEl.classList.remove("hidden");
+      detailModeEl.classList.add("hidden");
+
+      // Issue selector
+      const selectEl = document.getElementById("issueSelect");
+      selectEl.innerHTML = state.issues.map(iss =>
+        `<option value="${escapeHtml(iss.id)}" ${iss.id === issue.id ? "selected" : ""}>${escapeHtml(iss.date)} · ${escapeHtml(iss.displayDate)}</option>`
+      ).join("");
+
+      document.getElementById("issueTitle").textContent = issue.displayDate || issue.date;
+      document.getElementById("issueHighlights").textContent = issue.highlights || "";
+      document.getElementById("issueSyncTag").textContent = state.endpointUrl ? "· 已连接方案 A 云端源" : "· 测试版实测数据";
+
+      // Progress bar
+      const total = issue.articles.length;
+      const readCount = issue.articles.filter(a => Boolean(state.readMap[a.id])).length;
+      document.getElementById("progressText").textContent = `${readCount} / ${total}`;
+      const pct = total > 0 ? Math.round((readCount / total) * 100) : 0;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+
+      // Category pills
+      const cats = ["全部", ...Array.from(new Set(issue.articles.map(a => a.category)))];
+      if (!cats.includes(state.todayCategory)) state.todayCategory = "全部";
+      document.getElementById("todayCategoryPills").innerHTML = cats.map(cat => {
+        const active = cat === state.todayCategory;
+        const cls = active
+          ? "bg-warm text-white border-transparent"
+          : "surface-panel text-muted border-hair hover:text-main";
+        return `<button type="button" data-today-cat="${escapeHtml(cat)}" class="shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium transition ${cls}">${escapeHtml(cat)}</button>`;
+      }).join("");
+
+      // Clickable Feed Cards
+      const filtered = state.todayCategory === "全部"
+        ? issue.articles
+        : issue.articles.filter(a => a.category === state.todayCategory);
+
+      document.getElementById("articlesListContainer").innerHTML = filtered.map(art => {
+        const isRead = Boolean(state.readMap[art.id]);
+        const artNotes = getArticleNotes(art.id);
+        const hasImg = art.image && art.image.url;
+        const excerptText = art.excerpt || (art.paragraphs[0] || "").slice(0, 72) + "...";
+
+        return `
+          <article
+            data-open-article="${escapeHtml(art.id)}"
+            class="feed-card rounded-2xl border surface-card p-4 sm:p-5 shadow-xs"
+          >
+            <div class="flex items-start gap-3.5">
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                  <span class="inline-flex h-5 items-center rounded-md btn-primary px-1.5 text-[11px] font-bold tracking-wider">${escapeHtml(art.index)}</span>
+                  <span class="rounded-full surface-subtle px-2 py-0.5 text-[11px] font-semibold text-muted">${escapeHtml(art.category)}</span>
+                  <span class="text-[11px] text-faint">${escapeHtml(art.eventDate)}</span>
+                  ${isRead ? `<span class="rounded-full bg-read-soft px-2 py-0.5 text-[11px] font-semibold text-read">✓ 已读</span>` : ""}
+                  ${artNotes.length > 0 ? `<span class="rounded-full bg-note-soft px-2 py-0.5 text-[11px] font-semibold text-note">✎ ${artNotes.length}</span>` : ""}
+                </div>
+                <h3 class="serif-title mt-2 text-base sm:text-lg font-bold leading-snug text-main">
+                  ${escapeHtml(art.title)}
+                </h3>
+                <p class="mt-1.5 text-xs sm:text-sm text-muted line-clamp-2 leading-relaxed">
+                  ${escapeHtml(excerptText)}
+                </p>
+                <div class="mt-2.5 flex items-center justify-between text-xs">
+                  <span class="text-faint truncate max-w-[65%]">关联：${escapeHtml(art.impact.projectTag)}</span>
+                  <span class="font-semibold text-warm shrink-0">点击阅读全文 →</span>
+                </div>
+              </div>
+              ${hasImg ? `
+                <div class="shrink-0 w-24 h-24 sm:w-28 sm:h-24 rounded-xl overflow-hidden surface-subtle border border-hair">
+                  <img
+                    src="${escapeHtml(art.image.url)}"
+                    alt="${escapeHtml(art.image.caption || art.title)}"
+                    class="w-full h-full object-cover"
+                    loading="lazy"
+                    onerror="this.parentElement.style.display='none'"
+                  />
+                </div>
+              ` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderArticleDetail(issue, articleId) {
+      const idx = issue.articles.findIndex(a => a.id === articleId);
+      const art = idx >= 0 ? issue.articles[idx] : (findArticleById(articleId) || {}).article;
+      if (!art) {
+        state.selectedArticleId = null;
+        renderTodayView();
+        return;
+      }
+
+      const prevBtn = document.getElementById("btnPrevArticle");
+      const nextBtn = document.getElementById("btnNextArticle");
+      prevBtn.disabled = idx <= 0;
+      nextBtn.disabled = idx < 0 || idx >= issue.articles.length - 1;
+      prevBtn.dataset.targetId = idx > 0 ? issue.articles[idx - 1].id : "";
+      nextBtn.dataset.targetId = (idx >= 0 && idx < issue.articles.length - 1) ? issue.articles[idx + 1].id : "";
+
+      const isRead = Boolean(state.readMap[art.id]);
+      const artNotes = getArticleNotes(art.id);
+      const hasImg = art.image && art.image.url;
+
+      const bodyHtml = art.paragraphs.map((p, pIdx) =>
+        `<p class="reader-prose text-main">${renderAnchorableText(p, art, "p" + pIdx)}</p>`
+      ).join("");
+
+      document.getElementById("articleDetailContainer").innerHTML = `
+        <article class="rounded-2xl border surface-card p-5 sm:p-7 shadow-xs space-y-5">
+          <!-- Meta Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex h-6 items-center rounded-md btn-primary px-2 text-xs font-bold tracking-wider">${escapeHtml(art.index)}</span>
+              <span class="rounded-full surface-subtle px-2.5 py-0.5 text-xs font-semibold text-muted">${escapeHtml(art.category)}</span>
+              <span class="text-xs text-faint">事件日 ${escapeHtml(art.eventDate)}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${artNotes.length > 0 ? `<span class="rounded-full bg-note-soft px-2 py-0.5 text-[11px] font-semibold text-note">✎ ${artNotes.length} 条笔记</span>` : ""}
+              ${isRead ? `<span class="rounded-full bg-read-soft px-2 py-0.5 text-[11px] font-semibold text-read">✓ 已归档</span>` : ""}
+            </div>
+          </div>
+
+          <!-- Title -->
+          <h2 class="serif-title text-xl sm:text-2xl font-bold leading-snug text-main">
+            ${escapeHtml(art.title)}
+          </h2>
+
+          <!-- Optional Article Image Figure -->
+          ${hasImg ? `
+            <figure class="rounded-xl overflow-hidden border border-hair surface-panel">
+              <img
+                src="${escapeHtml(art.image.url)}"
+                alt="${escapeHtml(art.image.caption || art.title)}"
+                class="w-full max-h-80 object-cover"
+                onerror="this.closest('figure').style.display='none'"
+              />
+              <figcaption class="px-3.5 py-2 text-xs text-faint border-t border-hair flex flex-wrap justify-between gap-1">
+                <span>${escapeHtml(art.image.caption || "")}</span>
+                ${art.image.source ? `<span class="opacity-80">图源：${escapeHtml(art.image.source)}</span>` : ""}
+              </figcaption>
+            </figure>
+          ` : ""}
+
+          <!-- Body Paragraphs -->
+          <div class="space-y-4">
+            ${bodyHtml}
+          </div>
+
+          <!-- Personal Impact & Thinking Box -->
+          <div class="rounded-xl border border-hair surface-panel p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-warm">对我的影响与思考</span>
+              <span class="rounded-md surface-card border border-hair px-2 py-0.5 text-[11px] font-medium text-muted">${escapeHtml(art.impact.projectTag)}</span>
+            </div>
+            <p class="reader-prose text-main">
+              ${renderAnchorableText(art.impact.analysis, art, "impact_analysis")}
+            </p>
+            <div class="pt-2.5 border-t border-hair space-y-2 reader-prose">
+              <p class="text-main">
+                <span class="font-bold text-note">值得追问：</span>${renderAnchorableText(art.impact.question, art, "impact_q")}
+              </p>
+              <p class="text-main">
+                <span class="font-bold text-read">初步判断与验证：</span>${renderAnchorableText(art.impact.verification, art, "impact_v")}
+              </p>
+            </div>
+          </div>
+
+          <!-- Source Link -->
+          <div class="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+            <span class="font-semibold text-faint">原文：</span>
+            <a
+              href="${escapeHtml(art.source.url)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 text-note underline underline-offset-2 hover:opacity-80"
+            >
+              <span>${escapeHtml(art.source.org)} · ${escapeHtml(art.source.title)}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <!-- Article Footer Actions -->
+          <div class="pt-4 border-t border-hair flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                data-action="toggle-note-mode"
+                class="rounded-lg border border-hair bg-note-soft px-2.5 py-1.5 text-xs font-semibold text-note hover:opacity-90 transition"
+              >
+                ✎ ${state.isNoteMode ? "点击上方句子打角标" : "记笔记"}
+              </button>
+              <button
+                type="button"
+                data-action="export-single-md"
+                data-article-id="${escapeHtml(art.id)}"
+                class="rounded-lg border border-hair surface-panel px-2.5 py-1.5 text-xs font-medium text-muted hover:text-main transition"
+              >
+                导出单篇 MD
+              </button>
+              <button
+                type="button"
+                data-action="copy-single-md"
+                data-article-id="${escapeHtml(art.id)}"
+                class="rounded-lg border border-hair surface-panel px-2.5 py-1.5 text-xs font-medium text-muted hover:text-main transition"
+              >
+                复制 MD
+              </button>
+            </div>
+
+            <button
+              type="button"
+              data-action="toggle-read"
+              data-article-id="${escapeHtml(art.id)}"
+              class="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition ${
+                isRead
+                  ? "bg-read-soft text-read border border-hair hover:opacity-90"
+                  : "btn-primary"
+              }"
+            >
+              <span>${isRead ? "✓ 已读完 · 已归档" : "✓ 标记已读完"}</span>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 7. RENDERING: TAB 2 (READ ARCHIVE)
+    // =========================================================================
+    function renderArchiveView() {
+      const entries = Object.values(state.readMap);
+
+      document.querySelectorAll(".archive-mode-btn").forEach(btn => {
+        const active = btn.dataset.archiveMode === state.archiveMode;
+        btn.className = active
+          ? "archive-mode-btn rounded-lg px-3 py-1 text-xs font-semibold surface-card text-main shadow-xs"
+          : "archive-mode-btn rounded-lg px-3 py-1 text-xs font-medium text-faint hover:text-main";
+      });
+
+      const catCounts = {};
+      entries.forEach(e => {
+        const c = e.category || "未分类";
+        catCounts[c] = (catCounts[c] || 0) + 1;
+      });
+      const categories = ["全部", ...Object.keys(catCounts)];
+      if (!categories.includes(state.archiveCategory)) state.archiveCategory = "全部";
+
+      document.getElementById("archiveCategoryPills").innerHTML = categories.map(cat => {
+        const count = cat === "全部" ? entries.length : (catCounts[cat] || 0);
+        const active = cat === state.archiveCategory;
+        const cls = active
+          ? "bg-read text-white border-transparent"
+          : "surface-panel text-muted border-hair hover:text-main";
+        return `<button type="button" data-archive-cat="${escapeHtml(cat)}" class="shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition ${cls}">${escapeHtml(cat)} <span class="opacity-80">(${count})</span></button>`;
+      }).join("");
+
+      const kw = state.archiveSearch.trim().toLowerCase();
+      let filtered = entries.filter(e => {
+        if (state.archiveCategory !== "全部" && e.category !== state.archiveCategory) return false;
+        if (!kw) return true;
+        const hay = `${e.article.title} ${e.category} ${e.article.impact.projectTag} ${e.article.paragraphs.join(" ")} ${e.article.impact.analysis}`.toLowerCase();
+        return hay.includes(kw);
+      });
+
+      filtered.sort((a, b) => new Date(b.readAt) - new Date(a.readAt));
+
+      const container = document.getElementById("archiveListContainer");
+      if (entries.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-hair surface-card p-10 text-center">
+            <div class="text-2xl mb-2">📚</div>
+            <div class="text-sm font-semibold text-main">还没有已读归档的文章</div>
+            <p class="mt-1 text-xs text-faint">点开任意一篇早报读完后，点击底部的「✓ 标记已读完」，系统会自动收集并分类归档到这里。</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="rounded-2xl border border-hair surface-card p-8 text-center text-xs text-faint">当前筛选条件下没有匹配的已读文章。</div>`;
+        return;
+      }
+
+      const renderArchiveCard = (entry) => {
+        const art = entry.article;
+        const artNotes = getArticleNotes(art.id);
+        const isExpanded = Boolean(state.expandedArchivedIds[art.id]);
+        const hasImg = art.image && art.image.url;
+        return `
+          <div class="rounded-xl border border-hair surface-card p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-full bg-read-soft px-2.5 py-0.5 font-semibold text-read">${escapeHtml(entry.category)}</span>
+                <span class="text-faint">${escapeHtml(entry.displayDate || art.eventDate)}</span>
+                <span class="text-faint">· 已读于 ${escapeHtml(formatShortTime(entry.readAt))}</span>
+              </div>
+              ${artNotes.length > 0 ? `<span class="rounded-full bg-note-soft px-2 py-0.5 text-[11px] font-semibold text-note">✎ ${artNotes.length} 条笔记</span>` : ""}
+            </div>
+            <h4 class="serif-title text-base font-bold text-main leading-snug">${escapeHtml(art.title)}</h4>
+            <p class="text-xs text-muted line-clamp-2">${escapeHtml(art.impact.analysis)}</p>
+
+            ${isExpanded ? `
+              <div class="mt-3 pt-3 border-t border-hair space-y-3 text-sm text-main">
+                ${hasImg ? `
+                  <figure class="rounded-xl overflow-hidden border border-hair surface-panel">
+                    <img src="${escapeHtml(art.image.url)}" alt="${escapeHtml(art.image.caption || art.title)}" class="w-full max-h-64 object-cover" onerror="this.closest('figure').style.display='none'" />
+                    ${art.image.caption ? `<figcaption class="px-3 py-1.5 text-xs text-faint">${escapeHtml(art.image.caption)}</figcaption>` : ""}
+                  </figure>
+                ` : ""}
+                ${art.paragraphs.map(p => `<p class="leading-relaxed">${escapeHtml(p)}</p>`).join("")}
+                <div class="rounded-lg surface-panel border border-hair p-3 text-xs space-y-1">
+                  <div><strong class="text-note">值得追问：</strong>${escapeHtml(art.impact.question)}</div>
+                  <div><strong class="text-read">初步判断与验证：</strong>${escapeHtml(art.impact.verification)}</div>
+                </div>
+                ${artNotes.length > 0 ? `
+                  <div class="rounded-lg bg-note-soft p-3 text-xs space-y-1.5 text-main">
+                    <div class="font-bold text-note">该篇附带笔记（${artNotes.length}）</div>
+                    ${artNotes.map((n, i) => `<div><strong>[${i + 1}] ${escapeHtml(n.tag)}：</strong>${escapeHtml(n.content)}</div>`).join("")}
+                  </div>
+                ` : ""}
+                <a href="${escapeHtml(art.source.url)}" target="_blank" rel="noopener noreferrer" class="inline-block text-xs text-note underline">原文：${escapeHtml(art.source.org)} · ${escapeHtml(art.source.title)} ↗</a>
+              </div>
+            ` : ""}
+
+            <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-hair">
+              <div class="flex items-center gap-3">
+                <button type="button" data-action="toggle-archive-expand" data-article-id="${escapeHtml(art.id)}" class="text-xs font-semibold text-note hover:underline">
+                  ${isExpanded ? "收起详情" : "展开全文"}
+                </button>
+                <button type="button" data-action="export-single-md" data-article-id="${escapeHtml(art.id)}" class="text-xs text-muted hover:underline">
+                  导出 MD
+                </button>
+              </div>
+              <button type="button" data-action="unmark-read" data-article-id="${escapeHtml(art.id)}" class="text-xs text-faint hover:text-red-500">
+                移出归档
+              </button>
+            </div>
+          </div>
+        `;
+      };
+
+      if (state.archiveMode === "grouped") {
+        const groups = {};
+        filtered.forEach(e => {
+          const g = e.category || "未分类";
+          if (!groups[g]) groups[g] = [];
+          groups[g].push(e);
+        });
+        container.innerHTML = Object.entries(groups).map(([catName, items]) => `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-sm font-bold text-main flex items-center gap-2">
+                <span class="inline-block h-2.5 w-2.5 rounded-full bg-read"></span>
+                <span>${escapeHtml(catName)}</span>
+              </h3>
+              <span class="text-xs text-faint">${items.length} 篇</span>
+            </div>
+            <div class="space-y-3">${items.map(renderArchiveCard).join("")}</div>
+          </div>
+        `).join("");
+      } else {
+        container.innerHTML = `<div class="space-y-3">${filtered.map(renderArchiveCard).join("")}</div>`;
+      }
+    }
+
+    // =========================================================================
+    // 8. RENDERING: TAB 3 (MY NOTES)
+    // =========================================================================
+    function renderNotesView() {
+      const tags = ["全部", ...NOTE_TAGS];
+      document.getElementById("notesTagFilters").innerHTML = tags.map(t => {
+        const active = t === state.notesTagFilter;
+        const cls = active
+          ? "bg-note text-white border-transparent"
+          : "surface-panel text-muted border-hair hover:text-main";
+        return `<button type="button" data-notes-tag="${escapeHtml(t)}" class="shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium transition ${cls}">${escapeHtml(t)}</button>`;
+      }).join("");
+
+      const kw = state.notesSearch.trim().toLowerCase();
+      const filtered = state.notes.filter(n => {
+        if (state.notesTagFilter !== "全部" && n.tag !== state.notesTagFilter) return false;
+        if (!kw) return true;
+        return `${n.content} ${n.quote} ${n.articleTitle} ${n.tag}`.toLowerCase().includes(kw);
+      }).sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+
+      const container = document.getElementById("notesListContainer");
+      if (state.notes.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-hair surface-card p-10 text-center">
+            <div class="text-2xl mb-2">✎</div>
+            <div class="text-sm font-semibold text-main">还没有添加下角标笔记</div>
+            <p class="mt-1 text-xs text-faint">点开任意一篇文章，点击右下角「✎ 记笔记」，再点击看不懂的句子即可打上下角标做笔记。</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="rounded-2xl border border-hair surface-card p-8 text-center text-xs text-faint">没有找到匹配的笔记。</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(n => `
+        <div class="rounded-2xl border border-hair surface-card p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="shrink-0 rounded-full bg-note-soft px-2.5 py-0.5 font-semibold text-note">${escapeHtml(n.tag)}</span>
+              <span class="text-faint truncate">${escapeHtml(n.articleTitle)}</span>
+            </div>
+            <span class="text-faint shrink-0">${escapeHtml(formatShortTime(n.updatedAt))}</span>
+          </div>
+          <div class="rounded-lg surface-panel border-l-2 px-3 py-2 text-xs text-muted leading-relaxed" style="border-left-color: var(--accent-note);">
+            “${escapeHtml(n.quote)}”
+          </div>
+          <p class="text-sm text-main leading-relaxed whitespace-pre-wrap">${escapeHtml(n.content)}</p>
+          <div class="pt-2 border-t border-hair flex items-center justify-between text-xs">
+            <button type="button" data-action="jump-to-note" data-note-id="${escapeHtml(n.id)}" class="font-semibold text-note hover:underline">
+              跳回原文位置 ↗
+            </button>
+            <button type="button" data-action="edit-note-direct" data-note-id="${escapeHtml(n.id)}" class="text-muted hover:text-main hover:underline">
+              编辑 / 删除
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAll() {
+      renderNav();
+      renderTodayView();
+      renderArchiveView();
+      renderNotesView();
+    }
+
+    // =========================================================================
+    // 9. MARKDOWN EXPORT (WITH IMAGES & SUBSCRIPT NOTES)
+    // =========================================================================
+    function articleToMarkdown(art, includeNotes) {
+      const lines = [];
+      lines.push(`## ${art.index}｜${art.title}`);
+      lines.push("");
+      lines.push(`- **分类**：${art.category}　｜　**事件日期**：${art.eventDate}`);
+      lines.push("");
+      if (art.image && art.image.url) {
+        lines.push(`![${art.image.caption || art.title}](${art.image.url})`);
+        if (art.image.caption) {
+          lines.push(`*${art.image.caption}${art.image.source ? `（图源：${art.image.source}）` : ""}*`);
+        }
+        lines.push("");
+      }
+      art.paragraphs.forEach(p => {
+        lines.push(p);
+        lines.push("");
+      });
+      lines.push("### 对我的影响与思考");
+      lines.push("");
+      lines.push(`**关联方向**：${art.impact.projectTag}`);
+      lines.push("");
+      lines.push(art.impact.analysis);
+      lines.push("");
+      lines.push(`**值得追问**　${art.impact.question}`);
+      lines.push("");
+      lines.push(`**初步判断与验证**　${art.impact.verification}`);
+      lines.push("");
+      lines.push(`**原文**　[${art.source.org} · ${art.source.title}](${art.source.url})`);
+      if (includeNotes) {
+        const artNotes = getArticleNotes(art.id);
+        if (artNotes.length > 0) {
+          lines.push("");
+          lines.push("### 我的下角标笔记");
+          lines.push("");
+          artNotes.forEach((n, idx) => {
+            lines.push(`> **[注${idx + 1} · ${n.tag}]** 摘句：「${n.quote}」`);
+            lines.push(`> 笔记：${n.content}`);
+            lines.push("");
+          });
+        }
+      }
+      return lines.join("\n").trim();
+    }
+
+    function issueToMarkdown(issue, includeNotes) {
+      const lines = [`# ☀️ 每日早报｜${issue.displayDate}`, "", `**今日重点**　${issue.highlights}`, ""];
+      issue.articles.forEach((art, idx) => {
+        if (idx > 0) lines.push("", "---", "");
+        lines.push(articleToMarkdown(art, includeNotes));
+      });
+      return lines.join("\n");
+    }
+
+    function archiveToMarkdown(includeNotes) {
+      const entries = Object.values(state.readMap);
+      if (entries.length === 0) return "";
+      const groups = {};
+      entries.forEach(e => {
+        const c = e.category || "未分类";
+        if (!groups[c]) groups[c] = [];
+        groups[c].push(e);
+      });
+      const lines = ["# 📚 每日兴趣简报 · 已读分类归档", ""];
+      Object.entries(groups).forEach(([cat, items]) => {
+        lines.push(`# 分类：${cat}（${items.length} 篇）`, "");
+        items.forEach(item => { lines.push(articleToMarkdown(item.article, includeNotes), ""); });
+      });
+      return lines.join("\n");
+    }
+
+    function notesToMarkdown() {
+      const lines = ["# ✎ 每日兴趣简报 · 我的下角标笔记汇总", ""];
+      state.notes.forEach((n, idx) => {
+        lines.push(`## ${idx + 1}. [${n.tag}] ${n.articleTitle}`);
+        lines.push(`- 时间：${formatShortTime(n.updatedAt)}`);
+        lines.push(`- 摘句：「${n.quote}」`);
+        lines.push(`- 笔记：${n.content}`, "");
+      });
+      return lines.join("\n");
+    }
+
+    // =========================================================================
+    // 10. NOTE MODAL CONTROLLER
+    // =========================================================================
+    function openNoteModal(ctx) {
+      state.modalContext = ctx;
+      const modal = document.getElementById("noteModal");
+      const titleEl = document.getElementById("noteModalTitle");
+      const badgeEl = document.getElementById("noteModalBadge");
+      const quoteEl = document.getElementById("noteModalQuote");
+      const refEl = document.getElementById("noteModalArticleRef");
+      const taEl = document.getElementById("noteTextarea");
+      const saveBtn = document.getElementById("btnSaveNote");
+      const deleteBtn = document.getElementById("btnAskDeleteNote");
+      const confirmBar = document.getElementById("noteDeleteConfirmBar");
+
+      confirmBar.classList.add("hidden");
+      confirmBar.classList.remove("flex");
+
+      if (ctx.mode === "edit") {
+        titleEl.textContent = "编辑下角标笔记";
+        badgeEl.textContent = "改";
+        saveBtn.textContent = "保存修改";
+        deleteBtn.classList.remove("hidden");
+        taEl.value = ctx.content || "";
+      } else {
+        titleEl.textContent = "在此处添加下角标笔记";
+        badgeEl.textContent = "注";
+        saveBtn.textContent = "保存并打角标";
+        deleteBtn.classList.add("hidden");
+        taEl.value = "";
+      }
+
+      refEl.textContent = ctx.articleTitle || "摘录句子";
+      quoteEl.textContent = ctx.quote || "";
+      renderModalTagChoices();
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setTimeout(() => taEl.focus(), 50);
+    }
+
+    function renderModalTagChoices() {
+      const ctx = state.modalContext;
+      if (!ctx) return;
+      document.getElementById("noteTagChoices").innerHTML = NOTE_TAGS.map(t => {
+        const active = ctx.selectedTag === t;
+        const cls = active
+          ? "bg-note text-white border-transparent"
+          : "surface-panel text-muted border-hair hover:text-main";
+        return `<button type="button" data-modal-tag="${escapeHtml(t)}" class="rounded-full border px-3 py-1 text-xs font-medium transition ${cls}">${escapeHtml(t)}</button>`;
+      }).join("");
+    }
+
+    function closeNoteModal() {
+      const modal = document.getElementById("noteModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      state.modalContext = null;
+    }
+
+    function saveCurrentNote() {
+      const ctx = state.modalContext;
+      if (!ctx) return;
+      const content = document.getElementById("noteTextarea").value.trim();
+      if (!content) {
+        showToast("请先输入笔记内容");
+        return;
+      }
+      const now = new Date().toISOString();
+      if (ctx.mode === "edit") {
+        const target = state.notes.find(n => n.id === ctx.noteId);
+        if (target) {
+          target.content = content;
+          target.tag = ctx.selectedTag;
+          target.updatedAt = now;
+        }
+        showToast("下角标笔记已更新");
+      } else {
+        state.notes.push({
+          id: "note-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          articleId: ctx.articleId,
+          articleTitle: ctx.articleTitle,
+          issueId: ctx.issueId,
+          issueDisplayDate: ctx.issueDisplayDate,
+          anchorKey: ctx.anchorKey,
+          quote: ctx.quote,
+          tag: ctx.selectedTag || NOTE_TAGS[0],
+          content,
+          updatedAt: now
+        });
+        state.isNoteMode = false;
+        showToast("已在该句末尾打上下角标笔记");
+      }
+      safeSetStorage(STORAGE_KEYS.NOTES, state.notes);
+      closeNoteModal();
+      renderAll();
+    }
+
+    function deleteCurrentNote() {
+      const ctx = state.modalContext;
+      if (!ctx || !ctx.noteId) return;
+      state.notes = state.notes.filter(n => n.id !== ctx.noteId);
+      safeSetStorage(STORAGE_KEYS.NOTES, state.notes);
+      closeNoteModal();
+      renderAll();
+      showToast("已删除该下角标笔记");
+    }
+
+    // =========================================================================
+    // 11. REMOTE SYNC (APPEND/MERGE — NEVER WIPES NOTES OR ARCHIVES)
+    // =========================================================================
+    async function syncFromRemoteEndpoint(url) {
+      const statusEl = document.getElementById("syncStatusText");
+      const trimmed = (url || "").trim();
+      if (!trimmed) {
+        state.endpointUrl = "";
+        safeSetStorage(STORAGE_KEYS.ENDPOINT, "");
+        statusEl.textContent = "已清空云端地址，当前使用本地缓存期数。";
+        renderAll();
+        return;
+      }
+      if (!trimmed.startsWith("https://")) {
+        statusEl.textContent = "请输入以 https:// 开头的 Google Apps Script 接口地址。";
+        showToast("接口地址必须使用 https://");
+        return;
+      }
+      statusEl.textContent = "正在拉取云端简报并合并往期...";
+      try {
+        const res = await fetch(trimmed);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const incoming = Array.isArray(data) ? data : data.issues;
+        if (!Array.isArray(incoming) || incoming.length === 0) {
+          throw new Error("返回 JSON 中未找到有效的 issues 数组");
+        }
+        state.endpointUrl = trimmed;
+        safeSetStorage(STORAGE_KEYS.ENDPOINT, trimmed);
+        state.issues = mergeIssuesKeepHistory(state.issues, incoming);
+        state.currentIssueId = state.issues[0].id;
+        safeSetStorage(STORAGE_KEYS.ISSUES, state.issues);
+        statusEl.textContent = `同步成功：本地共保留 ${state.issues.length} 期简报（最新：${state.issues[0].displayDate || state.issues[0].date}），笔记与已读归档完好。`;
+        showToast("已同步最新简报并保留历史");
+        renderAll();
+      } catch (err) {
+        statusEl.textContent = `同步失败（${err.message}），已自动保留本地简报与笔记。`;
+        showToast("云端拉取失败，已保持本地数据");
+      }
+    }
+
+    // =========================================================================
+    // 12. EVENT BINDINGS
+    // =========================================================================
+    function bindEvents() {
+      // Main tabs
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeTab = btn.dataset.tab;
+          if (state.activeTab !== "today") state.isNoteMode = false;
+          renderAll();
+        });
+      });
+
+      // Quick dark mode toggle
+      document.getElementById("btnQuickDark").addEventListener("click", () => {
+        state.prefs.theme = state.prefs.theme === "dark" ? "paper" : "dark";
+        applyPreferences();
+        renderAppearanceModalControls();
+        showToast(state.prefs.theme === "dark" ? "已切换为夜间模式" : "已切换为晨纸日间模式");
+      });
+
+      // Appearance Modal
+      const appearanceModal = document.getElementById("appearanceModal");
+      document.getElementById("btnOpenAppearance").addEventListener("click", () => {
+        renderAppearanceModalControls();
+        appearanceModal.classList.remove("hidden");
+        appearanceModal.classList.add("flex");
+      });
+      document.getElementById("btnCloseAppearanceModal").addEventListener("click", () => {
+        appearanceModal.classList.add("hidden");
+        appearanceModal.classList.remove("flex");
+      });
+      appearanceModal.addEventListener("click", (e) => {
+        const themeBtn = e.target.closest("[data-pref-theme]");
+        if (themeBtn) {
+          state.prefs.theme = themeBtn.dataset.prefTheme;
+          applyPreferences();
+          renderAppearanceModalControls();
+          return;
+        }
+        const sizeBtn = e.target.closest("[data-pref-size]");
+        if (sizeBtn) {
+          state.prefs.fontSize = Number(sizeBtn.dataset.prefSize);
+          applyPreferences();
+          renderAppearanceModalControls();
+          return;
+        }
+        const lhBtn = e.target.closest("[data-pref-lh]");
+        if (lhBtn) {
+          state.prefs.lineHeight = Number(lhBtn.dataset.prefLh);
+          applyPreferences();
+          renderAppearanceModalControls();
+          return;
+        }
+        const fontBtn = e.target.closest("[data-pref-font]");
+        if (fontBtn) {
+          state.prefs.fontFamily = fontBtn.dataset.prefFont;
+          applyPreferences();
+          renderAppearanceModalControls();
+          return;
+        }
+        const widthBtn = e.target.closest("[data-pref-width]");
+        if (widthBtn) {
+          state.prefs.maxWidth = Number(widthBtn.dataset.prefWidth);
+          applyPreferences();
+          renderAppearanceModalControls();
+          return;
+        }
+      });
+      document.getElementById("btnResetAppearance").addEventListener("click", () => {
+        state.prefs = Object.assign({}, DEFAULT_PREFS);
+        applyPreferences();
+        renderAppearanceModalControls();
+        showToast("已恢复默认外观");
+      });
+
+      // Issue selector
+      document.getElementById("issueSelect").addEventListener("change", (e) => {
+        state.currentIssueId = e.target.value;
+        state.todayCategory = "全部";
+        state.selectedArticleId = null;
+        renderAll();
+      });
+
+      // Detail navigation (Back / Prev / Next)
+      document.getElementById("btnBackToList").addEventListener("click", () => {
+        state.selectedArticleId = null;
+        state.isNoteMode = false;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      document.getElementById("btnPrevArticle").addEventListener("click", (e) => {
+        const tid = e.currentTarget.dataset.targetId;
+        if (!tid) return;
+        state.selectedArticleId = tid;
+        state.isNoteMode = false;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      document.getElementById("btnNextArticle").addEventListener("click", (e) => {
+        const tid = e.currentTarget.dataset.targetId;
+        if (!tid) return;
+        state.selectedArticleId = tid;
+        state.isNoteMode = false;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // Floating & banner note mode toggles
+      document.getElementById("fabNoteMode").addEventListener("click", () => {
+        state.isNoteMode = !state.isNoteMode;
+        renderAll();
+        if (state.isNoteMode) showToast("请点击正文任意一句插入下角标笔记");
+      });
+      document.getElementById("btnExitNoteMode").addEventListener("click", () => {
+        state.isNoteMode = false;
+        renderAll();
+      });
+
+      // Delegated clicks inside Today view
+      document.getElementById("viewToday").addEventListener("click", (e) => {
+        // 1. Clickable article card in list mode
+        const openCard = e.target.closest("[data-open-article]");
+        if (openCard) {
+          state.selectedArticleId = openCard.dataset.openArticle;
+          state.isNoteMode = false;
+          renderAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
+        // 2. Subscript note click (always opens edit/delete modal)
+        const subEl = e.target.closest(".note-sub");
+        if (subEl) {
+          e.stopPropagation();
+          const note = state.notes.find(n => n.id === subEl.dataset.noteId);
+          if (note) {
+            openNoteModal({
+              mode: "edit",
+              noteId: note.id,
+              articleId: note.articleId,
+              articleTitle: note.articleTitle,
+              issueId: note.issueId,
+              issueDisplayDate: note.issueDisplayDate,
+              anchorKey: note.anchorKey,
+              quote: note.quote,
+              selectedTag: note.tag,
+              content: note.content
+            });
+          }
+          return;
+        }
+
+        // 3. Category filter pill
+        const catBtn = e.target.closest("[data-today-cat]");
+        if (catBtn) {
+          state.todayCategory = catBtn.dataset.todayCat;
+          renderTodayView();
+          return;
+        }
+
+        // 4. Detail footer buttons
+        const actionBtn = e.target.closest("[data-action]");
+        if (actionBtn) {
+          const action = actionBtn.dataset.action;
+          const articleId = actionBtn.dataset.articleId;
+          if (action === "toggle-note-mode") {
+            state.isNoteMode = !state.isNoteMode;
+            renderAll();
+            if (state.isNoteMode) showToast("已开启记笔记：点击任意句子打下角标");
+          } else if (action === "toggle-read") {
+            const found = findArticleById(articleId);
+            if (!found) return;
+            if (state.readMap[articleId]) {
+              delete state.readMap[articleId];
+              showToast("已取消已读标记");
+            } else {
+              state.readMap[articleId] = {
+                readAt: new Date().toISOString(),
+                issueId: found.issue.id,
+                displayDate: found.issue.displayDate,
+                category: found.article.category,
+                article: found.article
+              };
+              showToast(`已归档至「${found.article.category}」`);
+            }
+            safeSetStorage(STORAGE_KEYS.READ_MAP, state.readMap);
+            renderAll();
+          } else if (action === "export-single-md") {
+            const found = findArticleById(articleId);
+            if (!found) return;
+            downloadTextFile(`简报_${found.article.eventDate}_${found.article.index}.md`, articleToMarkdown(found.article, true));
+            showToast("已导出单篇 Markdown 文件");
+          } else if (action === "copy-single-md") {
+            const found = findArticleById(articleId);
+            if (!found) return;
+            copyToClipboard(articleToMarkdown(found.article, true), "已复制单篇 Markdown");
+          }
+          return;
+        }
+
+        // 5. Sentence anchor click when note mode active
+        if (state.isNoteMode) {
+          const anchorEl = e.target.closest(".anchor-unit");
+          if (anchorEl) {
+            const articleId = anchorEl.dataset.articleId;
+            const found = findArticleById(articleId);
+            if (!found) return;
+            openNoteModal({
+              mode: "create",
+              articleId,
+              articleTitle: `${found.article.index}｜${found.article.title}`,
+              issueId: found.issue.id,
+              issueDisplayDate: found.issue.displayDate,
+              anchorKey: anchorEl.dataset.anchorKey,
+              quote: anchorEl.dataset.quote,
+              selectedTag: NOTE_TAGS[0],
+              content: ""
+            });
+          }
+        }
+      });
+
+      // Delegated events inside Archive view
+      document.getElementById("viewArchive").addEventListener("click", (e) => {
+        const modeBtn = e.target.closest("[data-archive-mode]");
+        if (modeBtn) {
+          state.archiveMode = modeBtn.dataset.archiveMode;
+          renderArchiveView();
+          return;
+        }
+        const catBtn = e.target.closest("[data-archive-cat]");
+        if (catBtn) {
+          state.archiveCategory = catBtn.dataset.archiveCat;
+          renderArchiveView();
+          return;
+        }
+        const actionBtn = e.target.closest("[data-action]");
+        if (actionBtn) {
+          const action = actionBtn.dataset.action;
+          const articleId = actionBtn.dataset.articleId;
+          if (action === "toggle-archive-expand") {
+            state.expandedArchivedIds[articleId] = !state.expandedArchivedIds[articleId];
+            renderArchiveView();
+          } else if (action === "unmark-read") {
+            delete state.readMap[articleId];
+            safeSetStorage(STORAGE_KEYS.READ_MAP, state.readMap);
+            renderAll();
+            showToast("已从已读归档移除");
+          } else if (action === "export-single-md") {
+            const found = findArticleById(articleId);
+            if (!found) return;
+            downloadTextFile(`归档_${found.article.eventDate}_${found.article.index}.md`, articleToMarkdown(found.article, true));
+            showToast("已导出该篇 Markdown");
+          }
+        }
+      });
+      document.getElementById("archiveSearchInput").addEventListener("input", (e) => {
+        state.archiveSearch = e.target.value;
+        renderArchiveView();
+      });
+      document.getElementById("btnExportArchiveMd").addEventListener("click", () => {
+        const md = archiveToMarkdown(true);
+        if (!md) { showToast("当前还没有已读归档文章"); return; }
+        downloadTextFile("每日简报_已读分类归档.md", md);
+        showToast("已导出已读归档合集 (.md)");
+      });
+
+      // Delegated events inside Notes view
+      document.getElementById("viewNotes").addEventListener("click", (e) => {
+        const tagBtn = e.target.closest("[data-notes-tag]");
+        if (tagBtn) {
+          state.notesTagFilter = tagBtn.dataset.notesTag;
+          renderNotesView();
+          return;
+        }
+        const actionBtn = e.target.closest("[data-action]");
+        if (actionBtn) {
+          const action = actionBtn.dataset.action;
+          const note = state.notes.find(n => n.id === actionBtn.dataset.noteId);
+          if (!note) return;
+          if (action === "edit-note-direct") {
+            openNoteModal({
+              mode: "edit",
+              noteId: note.id,
+              articleId: note.articleId,
+              articleTitle: note.articleTitle,
+              issueId: note.issueId,
+              issueDisplayDate: note.issueDisplayDate,
+              anchorKey: note.anchorKey,
+              quote: note.quote,
+              selectedTag: note.tag,
+              content: note.content
+            });
+          } else if (action === "jump-to-note") {
+            const found = findArticleById(note.articleId);
+            if (found && found.issue && found.issue.id) {
+              state.currentIssueId = found.issue.id;
+            }
+            state.activeTab = "today";
+            state.selectedArticleId = note.articleId;
+            renderAll();
+            setTimeout(() => {
+              const target = document.querySelector(`[data-anchor-key="${CSS.escape(note.anchorKey)}"]`);
+              if (target) {
+                target.scrollIntoView({ behavior: "smooth", block: "center" });
+                target.classList.add("flash-highlight");
+                setTimeout(() => target.classList.remove("flash-highlight"), 1800);
+              }
+            }, 90);
+          }
+        }
+      });
+      document.getElementById("notesSearchInput").addEventListener("input", (e) => {
+        state.notesSearch = e.target.value;
+        renderNotesView();
+      });
+      document.getElementById("btnExportNotesMd").addEventListener("click", () => {
+        if (state.notes.length === 0) { showToast("当前还没有笔记可导出"); return; }
+        downloadTextFile("每日简报_我的下角标笔记.md", notesToMarkdown());
+        showToast("已导出全部笔记 (.md)");
+      });
+
+      // Note Modal
+      document.getElementById("noteTagChoices").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-modal-tag]");
+        if (!btn || !state.modalContext) return;
+        state.modalContext.selectedTag = btn.dataset.modalTag;
+        renderModalTagChoices();
+      });
+      document.getElementById("btnCloseNoteModal").addEventListener("click", closeNoteModal);
+      document.getElementById("btnCancelNoteModal").addEventListener("click", closeNoteModal);
+      document.getElementById("btnSaveNote").addEventListener("click", saveCurrentNote);
+      document.getElementById("btnAskDeleteNote").addEventListener("click", () => {
+        const bar = document.getElementById("noteDeleteConfirmBar");
+        bar.classList.remove("hidden");
+        bar.classList.add("flex");
+      });
+      document.getElementById("btnCancelDeleteNote").addEventListener("click", () => {
+        const bar = document.getElementById("noteDeleteConfirmBar");
+        bar.classList.add("hidden");
+        bar.classList.remove("flex");
+      });
+      document.getElementById("btnConfirmDeleteNote").addEventListener("click", deleteCurrentNote);
+
+      // Export Modal
+      const exportModal = document.getElementById("exportModal");
+      document.getElementById("btnOpenExport").addEventListener("click", () => {
+        exportModal.classList.remove("hidden");
+        exportModal.classList.add("flex");
+      });
+      document.getElementById("btnCloseExportModal").addEventListener("click", () => {
+        exportModal.classList.add("hidden");
+        exportModal.classList.remove("flex");
+      });
+      document.getElementById("btnDownloadCurrentIssueMd").addEventListener("click", () => {
+        const issue = getCurrentIssue();
+        const inc = document.getElementById("chkIncludeNotes").checked;
+        downloadTextFile(`每日兴趣简报_${issue.date}.md`, issueToMarkdown(issue, inc));
+        exportModal.classList.add("hidden");
+        exportModal.classList.remove("flex");
+        showToast("已下载本期 Markdown 文件");
+      });
+      document.getElementById("btnCopyCurrentIssueMd").addEventListener("click", () => {
+        const issue = getCurrentIssue();
+        const inc = document.getElementById("chkIncludeNotes").checked;
+        copyToClipboard(issueToMarkdown(issue, inc), "已复制本期 Markdown");
+        exportModal.classList.add("hidden");
+        exportModal.classList.remove("flex");
+      });
+      document.getElementById("btnDownloadArchiveFromModal").addEventListener("click", () => {
+        const inc = document.getElementById("chkIncludeNotes").checked;
+        const md = archiveToMarkdown(inc);
+        if (!md) { showToast("当前还没有已读归档文章"); return; }
+        downloadTextFile("每日简报_已读分类归档.md", md);
+        exportModal.classList.add("hidden");
+        exportModal.classList.remove("flex");
+        showToast("已下载已读归档合集 (.md)");
+      });
+
+      // Settings & Backup Modal
+      const settingsModal = document.getElementById("settingsModal");
+      document.getElementById("btnOpenSettings").addEventListener("click", () => {
+        document.getElementById("apiEndpointInput").value = state.endpointUrl || "";
+        settingsModal.classList.remove("hidden");
+        settingsModal.classList.add("flex");
+      });
+      document.getElementById("btnCloseSettingsModal").addEventListener("click", () => {
+        settingsModal.classList.add("hidden");
+        settingsModal.classList.remove("flex");
+      });
+      document.getElementById("btnSyncRemote").addEventListener("click", () => {
+        syncFromRemoteEndpoint(document.getElementById("apiEndpointInput").value);
+      });
+      document.getElementById("btnCopyGasCode").addEventListener("click", () => {
+        copyToClipboard(GAS_BRIDGE_TEMPLATE, "已复制 Google Apps Script 桥接代码");
+      });
+      document.getElementById("btnDownloadSampleJson").addEventListener("click", () => {
+        downloadTextFile("sample_briefing.json", JSON.stringify({ issues: state.issues }, null, 2), "application/json;charset=utf-8");
+        showToast("已下载数据结构模板 (.json)");
+      });
+      document.getElementById("btnResetDemoData").addEventListener("click", () => {
+        state.issues = mergeIssuesKeepHistory(DEFAULT_ISSUES, []);
+        state.currentIssueId = state.issues[0].id;
+        state.selectedArticleId = null;
+        safeSetStorage(STORAGE_KEYS.ISSUES, state.issues);
+        renderAll();
+        showToast("已恢复默认期数（笔记与归档不受影响）");
+      });
+      document.getElementById("jsonFileInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            const incoming = Array.isArray(parsed) ? parsed : parsed.issues;
+            if (!Array.isArray(incoming) || incoming.length === 0) throw new Error("JSON 需包含 issues 数组");
+            state.issues = mergeIssuesKeepHistory(state.issues, incoming);
+            state.currentIssueId = state.issues[0].id;
+            state.selectedArticleId = null;
+            safeSetStorage(STORAGE_KEYS.ISSUES, state.issues);
+            renderAll();
+            showToast(`已合并导入 ${incoming.length} 期简报（往期与笔记已保留）`);
+            settingsModal.classList.add("hidden");
+            settingsModal.classList.remove("flex");
+          } catch (err) {
+            showToast("JSON 格式不正确：" + err.message);
+          }
+        };
+        reader.readAsText(file, "utf-8");
+        e.target.value = "";
+      });
+
+      // Full local backup export/import
+      document.getElementById("btnExportBackup").addEventListener("click", () => {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          version: 2,
+          readMap: state.readMap,
+          notes: state.notes,
+          prefs: state.prefs,
+          issues: state.issues
+        };
+        downloadTextFile(`每日简报_完整本地备份_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+        showToast("已导出全部笔记、归档与外观备份");
+      });
+      document.getElementById("backupFileInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (data.readMap && typeof data.readMap === "object") {
+              state.readMap = Object.assign({}, state.readMap, data.readMap);
+              safeSetStorage(STORAGE_KEYS.READ_MAP, state.readMap);
+            }
+            if (Array.isArray(data.notes)) {
+              const seen = new Set(state.notes.map(n => n.id));
+              data.notes.forEach(n => { if (n && n.id && !seen.has(n.id)) state.notes.push(n); });
+              safeSetStorage(STORAGE_KEYS.NOTES, state.notes);
+            }
+            if (data.prefs && typeof data.prefs === "object") {
+              state.prefs = Object.assign({}, DEFAULT_PREFS, data.prefs);
+              applyPreferences();
+            }
+            if (Array.isArray(data.issues)) {
+              state.issues = mergeIssuesKeepHistory(state.issues, data.issues);
+              safeSetStorage(STORAGE_KEYS.ISSUES, state.issues);
+            }
+            renderAll();
+            showToast("已成功恢复本地备份数据");
+          } catch (err) {
+            showToast("备份文件解析失败：" + err.message);
+          }
+        };
+        reader.readAsText(file, "utf-8");
+        e.target.value = "";
+      });
+
+      // Backdrop close for all modals
+      [document.getElementById("noteModal"), appearanceModal, exportModal, settingsModal].forEach(modal => {
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) {
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            if (modal.id === "noteModal") state.modalContext = null;
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 13. INIT
+    // =========================================================================
+    applyPreferences();
+    bindEvents();
+    renderAll();
+    if (state.endpointUrl) {
+      syncFromRemoteEndpoint(state.endpointUrl);
+    }
+  </script>
+</body>
+</html>
