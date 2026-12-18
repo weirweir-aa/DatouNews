@@ -424,7 +424,7 @@
               <label for="issueSelect" class="sr-only">选择期数</label>
               <select
                 id="issueSelect"
-                class="rounded-lg border border-hair surface-panel px-2.5 py-1.5 text-xs font-medium text-main focus:outline-none"
+                class="max-w-full sm:max-w-[260px] truncate rounded-lg border border-hair surface-panel px-2.5 py-1.5 text-xs font-medium text-main focus:outline-none"
               ></select>
             </div>
           </div>
@@ -1193,10 +1193,39 @@ function doGet() {
     }
 
     // Merge incoming issues without losing older issues stored locally
+    function normalizeIssueDate(rawDate, issueId) {
+      const s = String(rawDate || "").trim();
+      const isoDirect = s.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (isoDirect) return isoDirect[1];
+      if (s) {
+        const d = new Date(s);
+        if (!Number.isNaN(d.getTime())) {
+          const y = d.getFullYear();
+          const m = String(d.getMonth() + 1).padStart(2, "0");
+          const day = String(d.getDate()).padStart(2, "0");
+          return `${y}-${m}-${day}`;
+        }
+      }
+      const idMatch = String(issueId || "").match(/(\d{4}-\d{2}-\d{2})/);
+      return idMatch ? idMatch[1] : s;
+    }
+
+    function normalizeIssueRecord(iss) {
+      if (!iss || !iss.id) return null;
+      const cleanDate = normalizeIssueDate(iss.date, iss.id);
+      return Object.assign({}, iss, { date: cleanDate });
+    }
+
     function mergeIssuesKeepHistory(existing, incoming) {
       const map = new Map();
-      (existing || []).forEach(iss => { if (iss && iss.id) map.set(iss.id, iss); });
-      (incoming || []).forEach(iss => { if (iss && iss.id) map.set(iss.id, iss); });
+      (existing || []).forEach(iss => {
+        const n = normalizeIssueRecord(iss);
+        if (n) map.set(n.id, n);
+      });
+      (incoming || []).forEach(iss => {
+        const n = normalizeIssueRecord(iss);
+        if (n) map.set(n.id, n);
+      });
       return Array.from(map.values()).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
     }
 
@@ -1222,6 +1251,8 @@ function doGet() {
 
     if (!Array.isArray(state.issues) || state.issues.length === 0) {
       state.issues = DEFAULT_ISSUES;
+    } else {
+      state.issues = mergeIssuesKeepHistory(state.issues, []);
     }
     state.currentIssueId = state.issues[0].id;
 
